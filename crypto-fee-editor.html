@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="darkreader-lock" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0E11'/%3E%3Cpath d='M16 5L27 16L16 27L5 16Z' fill='%23F0B90B'/%3E%3Cpath d='M16 11L21 16L16 21L11 16Z' fill='%230B0E11'/%3E%3C/svg%3E" />
+<title>FeeMatrix</title>
+<style>
+  :root {
+    --bg: #0B0E11;
+    --surface: #161A1E;
+    --surface-2: #1E2329;
+    --surface-hover: #262C34;
+    --border: #2B3139;
+    --border-strong: #474D57;
+    --text: #EAECEF;
+    --muted: #848E9C;
+    --accent: #F0B90B;
+    --accent-bg: rgba(240, 185, 11, 0.12);
+    --green: #0ECB81;
+    --green-bg: rgba(14, 203, 129, 0.12);
+    --blue: #3B82F6;
+    --blue-bg: rgba(59, 130, 246, 0.14);
+    --violet: #A78BFA;
+    --violet-bg: rgba(167, 139, 250, 0.13);
+    --red: #F6465D;
+    --red-bg: rgba(246, 70, 93, 0.14);
+    --radius: 6px;
+    --t: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 0 0 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+  button, input, select { font-family: inherit; }
+  button, .tab, .ex-chip, .mobile-ex-pill, label.toggle { -webkit-tap-highlight-color: transparent; }
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(22, 26, 30, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1760px;
+    margin: 0 auto;
+    min-height: 52px;
+    padding: 8px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 16px;
+  }
+  .top-left, .top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    user-select: none;
+  }
+  .tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+  }
+  .tab {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--t), color var(--t);
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--surface-2); color: var(--accent); }
+  .tab-add {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 4px;
+    padding: 4px 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--t);
+  }
+  .tab-add:hover { color: var(--text); }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    user-select: none;
+  }
+  .sync-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .sync-badge.ok { color: var(--green); }
+  .sync-badge.ok::before { background: var(--green); }
+  .sync-badge.busy { color: var(--accent); }
+  .sync-badge.busy::before { background: var(--accent); }
+  .sync-badge.err { color: var(--red); }
+  .sync-badge.err::before { background: var(--red); }
+
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: background-color var(--t), border-color var(--t), color var(--t), transform var(--t);
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--accent); color: #0B0E11; border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: #fcd535; border-color: #fcd535; }
+  .btn.danger { color: var(--red); }
+  .btn.danger:hover { background: var(--red-bg); border-color: var(--red); }
+
+  .menu-wrap { position: relative; }
+  .menu-pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 150px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 4px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    z-index: 60;
+  }
+  .menu-pop.open { display: flex; }
+  .menu-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    border: none;
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color var(--t), color var(--t);
+  }
+  .menu-item:hover { background: var(--surface-2); }
+  .menu-item.danger { color: var(--red); }
+  .menu-item.danger:hover { background: var(--red-bg); }
+  .menu-sep { height: 1px; background: var(--border); margin: 3px 4px; }
+
+  /* Main Container */
+  .container {
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 14px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .panel-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .panel-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  label.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    user-select: none;
+    transition: color var(--t);
+  }
+  label.toggle:hover { color: var(--text); }
+  label.toggle input { accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .dot.live { background: var(--green); }
+  .dot.ref { background: var(--accent); }
+  .dot.verified { background: var(--blue); }
+
+  .stats-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .stat-item { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Primary Channels Split */
+  .primary-channels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pc-col { padding: 0; }
+  .pc-col + .pc-col { border-left: 1px solid var(--border); }
+  .pc-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pc-col.fiat .pc-col-head { color: var(--accent); }
+  .pc-col.vcard .pc-col-head { color: var(--violet); }
+  .pc-col-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .pc-list { display: flex; flex-direction: column; }
+  .pc-row {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--t);
+  }
+  .pc-row:last-child { border-bottom: none; }
+  .pc-row:hover { background: var(--surface-2); }
+  .pc-row.active { background: var(--accent-bg); }
+  .pc-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .pc-pair { font-weight: 600; font-size: 13px; color: var(--text); }
+  .pc-meta { font-size: 12px; color: var(--muted); }
+  .pc-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pc-best { font-size: 12px; font-weight: 600; color: var(--green); }
+  .pc-fee { font-size: 13px; font-weight: 700; color: var(--green); }
+  .pc-fee.mid { color: var(--blue); }
+  .pc-fee.high { color: var(--accent); }
+  .pc-fee.none { color: var(--muted); }
+
+  /* Quick route picker */
+  .route-picker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .route-select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color var(--t);
+  }
+  .route-select:focus { outline: none; border-color: var(--accent); }
+
+  .scroll-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 820px;
+  }
+  th, td {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+    vertical-align: middle;
+  }
+  th:last-child, td:last-child { border-right: none; }
+  tbody tr:last-child td { border-bottom: none; }
+  th {
+    background: var(--surface-2);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  th.net-col { text-align: left; min-width: 140px; }
+  tbody tr:hover > td:not(.net-cell) { background-color: rgba(255, 255, 255, 0.025); }
+
+  .role-line {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+  .role-c2c { color: #22D3EE; }
+  .role-vcard { color: var(--violet); }
+  .role-fiat { color: var(--accent); }
+  .role-sep { color: var(--border-strong); margin: 0 3px; }
+
+  /* 7x7 Route table */
+  .route-table th.net-col,
+  .route-table td.net-cell {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    min-width: 118px;
+  }
+  .route-table th.net-col { z-index: 4; background: var(--surface-2); }
+  .route-cell {
+    text-align: center;
+    cursor: pointer;
+    min-width: 96px;
+    transition: background-color var(--t), opacity var(--t);
+  }
+  .route-cell:hover { outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
+  .route-cell.selected { outline: 1.5px solid #fff; outline-offset: -1.5px; }
+  .route-cell.self { background: var(--bg); color: var(--muted); cursor: default; }
+  .route-cell.self:hover { outline: none; }
+  .fee-low { background: var(--green-bg); color: var(--green); }
+  .fee-mid { background: var(--blue-bg); color: var(--blue); }
+  .fee-high { background: rgba(240, 185, 11, 0.14); color: var(--accent); }
+  .fee-none { background: transparent; color: var(--muted); }
+  .route-cell.ch-fiat { box-shadow: inset 3px 0 0 var(--accent); }
+  .route-cell.ch-vcard { box-shadow: inset 3px 0 0 var(--violet); }
+  .route-cell.ch-dimmed { opacity: 0.18; }
+  .route-fee { font-weight: 700; font-size: 13px; }
+  .route-net { font-size: 12px; opacity: 0.88; margin-top: 1px; }
+
+  /* Detail panel */
+  .detail-box {
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    padding: 12px 14px;
+  }
+  .detail-title {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .detail-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 8px;
+  }
+  .detail-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .detail-item.best { border-color: var(--green); background: var(--green-bg); }
+  .detail-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+  /* Exchange fold bar */
+  .ex-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .ex-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--muted);
+    transition: border-color var(--t), color var(--t), background-color var(--t);
+  }
+  .ex-chip.open { background: var(--surface-2); color: var(--accent); border-color: rgba(240, 185, 11, 0.45); font-weight: 600; }
+  .ex-chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .ex-bar-sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+
+  /* Editable Fee Matrix */
+  .matrix-table {
+    width: auto;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .matrix-table th, .matrix-table td {
+    border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .matrix-table tbody tr:last-child td { border-bottom: none; }
+  .matrix-table th.net-col,
+  .matrix-table td.net-cell {
+    position: sticky;
+    left: 0;
+    min-width: 126px;
+    max-width: 145px;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.4);
+  }
+  .matrix-table th.net-col { z-index: 4; background: var(--surface-2); }
+  .matrix-table td.net-cell { z-index: 2; background: var(--surface); font-weight: 600; }
+  .net-id { font-size: 13px; color: var(--text); }
+  .net-name { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  .ex-group-start { border-left: 2px solid var(--border-strong) !important; }
+  .ex-head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .ex-head-row { display: inline-flex; align-items: center; gap: 5px; }
+  .ex-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .fold-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .fold-btn:hover { color: var(--text); border-color: var(--accent); }
+  .lock-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .lock-btn.unlocked { color: var(--blue); }
+
+  .sub-th { font-size: 12px; color: var(--muted); font-weight: 500; padding: 4px; background: var(--bg); }
+  .sub-td { padding: 4px 3px; text-align: center; white-space: nowrap; }
+  .sub-td.dimmed { opacity: 0.2; }
+  .sub-td.sub-muted .fee-input { opacity: 0.42; }
+  .wd-cell-inner { display: inline-flex; align-items: center; gap: 3px; }
+
+  .collapsed-th { cursor: pointer; min-width: 66px; }
+  .collapsed-th:hover { background: var(--surface-hover); }
+  .collapsed-td {
+    padding: 4px 5px;
+    text-align: center;
+    cursor: pointer;
+    min-width: 66px;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: background-color var(--t);
+  }
+  .collapsed-td:hover { background: var(--surface-2); }
+  .collapsed-td.dimmed { opacity: 0.2; }
+  .sum-wd { color: var(--blue); font-weight: 600; }
+  .sum-dep { color: var(--green); font-weight: 600; margin-left: 3px; }
+  .sum-none { color: var(--muted); opacity: 0.55; }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+  .fee-input {
+    width: 64px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 5px;
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--t);
+  }
+  .fee-input:focus { outline: none; border-color: var(--accent); }
+  .fee-input.needs-fee { border-color: var(--accent); border-style: dashed; }
+  .fee-input:disabled { background: var(--surface); color: var(--muted); opacity: 0.5; cursor: not-allowed; }
+
+  .wd-btn, .dep-btn {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background-color var(--t), border-color var(--t), color var(--t);
+  }
+  .wd-btn.on { background: var(--blue-bg); color: var(--blue); border-color: rgba(59, 130, 246, 0.45); }
+  .wd-btn.off { background: transparent; color: var(--muted); }
+  .wd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .dep-btn.on { background: var(--green-bg); color: var(--green); border-color: rgba(14, 203, 129, 0.45); }
+  .dep-btn.off { background: transparent; color: var(--muted); }
+  .src-btn {
+    border: none;
+    background: transparent;
+    padding: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Mobile card editor */
+  .mobile-ex-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .mobile-ex-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--t), border-color var(--t), color var(--t);
+  }
+  .mobile-ex-pill.active { background: var(--surface-2); color: var(--accent); border-color: var(--accent); }
+  .mobile-lock-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(240, 185, 11, 0.08);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .cards-list { display: flex; flex-direction: column; }
+  .net-row-card {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .net-row-card:last-child { border-bottom: none; }
+  .net-row-card.dimmed { opacity: 0.25; }
+  .net-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .net-card-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .net-card-toggles { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .net-card-toggles .wd-btn,
+  .net-card-toggles .dep-btn { min-height: 30px; padding: 4px 10px; font-size: 13px; }
+  .net-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mc-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  .mc-field.muted { opacity: 0.5; }
+  .mc-field .fee-input { width: 100%; text-align: left; padding: 6px 8px; }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 9px 14px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--t);
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(400px, 92vw);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 15px; }
+  .modal label { display: block; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .modal input[type="text"], .modal textarea {
+    width: 100%;
+    margin-top: 4px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .modal input[type="text"]:focus, .modal textarea:focus { outline: none; border-color: var(--accent); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+  /* Drag-and-drop exchange sorting */
+  .ex-draggable { cursor: grab; user-select: none; }
+  .ex-draggable:active { cursor: grabbing; }
+  .ex-draggable.dragging { opacity: 0.35; }
+  .drag-over-before { box-shadow: inset 3px 0 0 var(--accent) !important; }
+  .drag-over-after { box-shadow: inset -3px 0 0 var(--accent) !important; }
+  .drag-over-top { box-shadow: inset 0 3px 0 var(--accent) !important; }
+  .drag-over-bottom { box-shadow: inset 0 -3px 0 var(--accent) !important; }
+  .sort-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 56vh;
+    overflow-y: auto;
+  }
+  .sort-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color var(--t), background-color var(--t);
+  }
+  .sort-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .sort-handle {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+  .sort-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sort-name { font-weight: 600; color: var(--text); font-size: 13px; }
+  .sort-info .role-line { margin-top: 0; }
+  .sort-btns { display: inline-flex; gap: 4px; flex-shrink: 0; }
+  .sort-move-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .sort-move-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .sort-move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Live API Audit */
+  .audit-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 14, 17, 0.72);
+    font-size: 12px;
+  }
+  .audit-ex-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .audit-ex-pill.ok { color: var(--green); border-color: rgba(14, 203, 129, 0.35); }
+  .audit-ex-pill.err { color: var(--red); border-color: rgba(246, 70, 93, 0.45); }
+  .audit-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .audit-dot.maint { background: var(--red); }
+  .audit-dot.fee { background: var(--accent); }
+  .audit-dot.status { background: var(--blue); }
+  .audit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color var(--t), background-color var(--t);
+  }
+  .audit-chip:hover { background: var(--surface-2); }
+  .audit-chip.maint { border-color: rgba(246, 70, 93, 0.55); background: var(--red-bg); color: #fda4af; }
+  .audit-chip.fee { border-color: rgba(240, 185, 11, 0.55); background: var(--accent-bg); color: #fde68a; }
+  .audit-chip.status { border-color: rgba(59, 130, 246, 0.55); background: var(--blue-bg); color: #93c5fd; }
+  .audit-apply-btn {
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .audit-apply-btn:hover { background: rgba(255, 255, 255, 0.12); }
+  .audit-close-btn {
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .audit-close-btn:hover { color: var(--text); }
+  .sub-td.audit-maint, .collapsed-td.audit-maint { background: var(--red-bg) !important; box-shadow: inset 0 0 0 1px rgba(246, 70, 93, 0.65); }
+  .sub-td.audit-fee, .collapsed-td.audit-fee { background: var(--accent-bg) !important; box-shadow: inset 0 0 0 1px rgba(240, 185, 11, 0.65); }
+  .sub-td.audit-status, .collapsed-td.audit-status { background: var(--blue-bg) !important; box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.55); }
+  .net-row-card.audit-maint { border-left: 3px solid var(--red); }
+  .net-row-card.audit-fee { border-left: 3px solid var(--accent); }
+  .net-row-card.audit-status { border-left: 3px solid var(--blue); }
+  .audit-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .audit-badge.maint { background: var(--red-bg); color: var(--red); }
+  .audit-badge.fee { background: var(--accent-bg); color: var(--accent); }
+  .audit-badge.status { background: var(--blue-bg); color: var(--blue); }
+
+  @media (max-width: 768px) {
+    .topbar-inner { padding: 8px 12px; gap: 8px; }
+    .container { padding: 10px 10px 0; gap: 10px; }
+    .panel-head { padding: 9px 12px; }
+    .primary-channels { grid-template-columns: 1fr; }
+    .pc-col + .pc-col { border-left: none; border-top: 1px solid var(--border); }
+    .pc-col-head, .pc-row { padding: 8px 12px; }
+    .mc-field .fee-input, .route-select { font-size: 16px; padding: 6px 8px; }
+    .route-picker { width: 100%; }
+    .route-picker .route-select { flex: 1 1 90px; min-width: 0; }
+    .detail-list { grid-template-columns: 1fr; }
+    .toast { right: 12px; left: 12px; bottom: 14px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <div class="brand">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2L22 12L12 22L2 12Z" fill="#F0B90B"/>
+            <path d="M12 7.5L16.5 12L12 16.5L7.5 12Z" fill="#0B0E11"/>
+          </svg>
+          <span>FeeMatrix</span>
+        </div>
+        <div class="tabs" id="currencyTabs"></div>
+      </div>
+      <div class="top-right">
+        <span id="syncStatus" class="sync-badge">离线</span>
+        <button class="btn" id="btnPullServer" style="display:none;" title="拉取服务端最新数据">↻</button>
+        <button class="btn" id="btnAudit" style="display:none;" title="巡检 Binance / Bitget / Gate / Coinbase 官方实时接口">巡检</button>
+        <button class="btn" id="btnViewMode">卡片</button>
+        <div class="menu-wrap">
+          <button class="btn" id="btnMoreMenu" aria-label="更多操作">⋯</button>
+          <div class="menu-pop" id="moreMenu">
+            <button class="menu-item" id="btnAddNet">+ 网络</button>
+            <button class="menu-item" id="btnAddEx">+ 交易所</button>
+            <button class="menu-item" id="btnSortEx">↕ 交易所排序</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="btnImport">导入 JSON</button>
+            <input type="file" id="fileInput" accept=".json,application/json" hidden />
+            <button class="menu-item" id="btnExportJson">导出 JSON</button>
+            <button class="menu-item" id="btnExportYaml">导出 YAML</button>
+            <button class="menu-item" id="btnExportCsv">导出 CSV</button>
+            <button class="menu-item" id="btnCopyJson">复制 JSON</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item danger" id="btnReset">重置数据</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="primary-channels" id="primaryChannels"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <h2 class="panel-title" id="routeTitle">路由矩阵</h2>
+          <label class="toggle"><input type="checkbox" id="toggleMainRoutes" /> 仅主渠道</label>
+        </div>
+        <div class="route-picker" id="routePicker"></div>
+      </div>
+      <div id="routeWrap" class="scroll-wrap"></div>
+      <div id="routeDetail" class="detail-box" style="display:none;"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <h2 class="panel-title" id="matrixTitle">链上费率</h2>
+          <div class="stats-bar" id="statsBar"></div>
+        </div>
+        <div class="panel-tools">
+          <label class="toggle"><input type="checkbox" id="toggleDepFee" /> 充费</label>
+          <label class="toggle"><input type="checkbox" id="toggleRefOnly" /> 待核对</label>
+        </div>
+      </div>
+      <div class="audit-bar" id="auditBar" style="display:none;"></div>
+      <div class="ex-bar" id="exBar"></div>
+      <div id="matrixWrap" class="scroll-wrap"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">新增</h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn" id="modalCancel">取消</button>
+        <button class="btn primary" id="modalOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "crypto_fee_editor_v1";
+const UI_STORAGE_KEY = "crypto_fee_editor_ui_v1";
+
+const INITIAL_DATA = {"schema_version":1,"updated_at":"2026-12-06","note":"默认所有充值费 deposit_fee 为 0；withdraw_enabled/deposit_enabled 控制提充开关，withdraw=null 表示未填提现费，min_withdraw/min_deposit 分别为最小提现/最小充值金额；source: live=API实测, ref=参考待核对, verified=人工已核对。","exchanges":[{"id":"gate","name":"Gate","deposit_only":false,"note":"链状态来自 2026-12-06 API，费率参考待核对","roles":["c2c","vcard"]},{"id":"okx","name":"OKX","deposit_only":false,"note":"C2C 入口，费率参考待核对","roles":["c2c"]},{"id":"binance","name":"Binance","deposit_only":false,"note":"USDT/USDC 提现费来自 2026-12-06 公开 API 实测","roles":["c2c"]},{"id":"bybit","name":"Bybit","deposit_only":false,"note":"费率参考待核对","roles":["vcard"]},{"id":"kraken","name":"Kraken","deposit_only":false,"note":"EUR/GBP 法币出金交易所，费率参考待核对","roles":["fiat"]},{"id":"neverless","name":"Neverless","deposit_only":false,"note":"EUR SEPA Instant 0 费出金所，充值费默认填 0（如有 0.01 等扣费可开启「显示充值费」修改）","roles":["fiat"]},{"id":"coinbase","name":"Coinbase","deposit_only":true,"note":"仅支持存入加密货币、无法提现发送（2026-12-06 公开 API 实测可充网络）","roles":[]}],"networks":[{"id":"ARBITRUM","name":"Arbitrum One"},{"id":"POLYGON","name":"Polygon PoS"},{"id":"BSC","name":"BSC (BEP20)"},{"id":"OPBNB","name":"opBNB"},{"id":"SOL","name":"Solana"},{"id":"TRC20","name":"Tron (TRC20)"},{"id":"TON","name":"TON"},{"id":"APT","name":"Aptos"},{"id":"AVAXC","name":"Avalanche C-Chain"},{"id":"PLASMA","name":"Plasma"},{"id":"ERC20","name":"Ethereum (ERC20)"},{"id":"TEMPO","name":"Tempo"}],"currencies":{"USDT":{"ARBITRUM":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.0021,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":4,"source":"verified"},"neverless":{"withdraw_enabled":true,"withdraw":0.01,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"POLYGON":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.0036,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.03,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.07,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2,"min_withdraw":2,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"BSC":{"gate":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.5,"source":"verified"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.01,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.15,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":10,"source":"verified"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"OPBNB":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.015,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"SOL":{"gate":{"withdraw_enabled":true,"withdraw":0.25,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.25,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.17,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.7,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":10,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.6023,"deposit_enabled":true,"deposit_fee":0,"min_deposit":0.4,"min_withdraw":0.1205,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"TRC20":{"gate":{"withdraw_enabled":true,"withdraw":1.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":11.5,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":2,"deposit_enabled":true,"deposit_fee":0,"min_deposit":1,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":2,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":1.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2.6,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2,"min_withdraw":5,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"TON":{"gate":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.3,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.015,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.15,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":2.4,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"APT":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.00051,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.002,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":0,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":5,"min_withdraw":1.06,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"AVAXC":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.0095,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.04,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":10,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":4,"source":"verified"},"neverless":{"withdraw_enabled":true,"withdraw":0.01,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"PLASMA":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":1.7e-06,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.012,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":1.9,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"ERC20":{"gate":{"withdraw_enabled":true,"withdraw":1.06,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2.06,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.13,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.6,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.8,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":6,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.3839,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":0.0768,"source":"verified"},"neverless":{"withdraw_enabled":true,"withdraw":0.07,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"TEMPO":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.00052,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":5,"min_withdraw":2.4,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}}},"USDC":{"ARBITRUM":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":4,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"POLYGON":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.12,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"BSC":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"OPBNB":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"SOL":{"gate":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":0.65,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":0.8,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"TRC20":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"TON":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"APT":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.04,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"AVAXC":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.056,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"PLASMA":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"}},"ERC20":{"gate":{"withdraw_enabled":true,"withdraw":3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":4,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":1.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"TEMPO":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"}}}}};
+
+const IS_HTTP = typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:");
+let state = loadState();
+let curCurrency = Object.keys(state.currencies)[0] || "USDT";
+let selectedRoute = null;
+let unlockedExchanges = new Set();
+let uiPrefs = loadUiPrefs();
+let collapsedExchanges = new Set(uiPrefs.collapsed);
+let activeMobileEx = uiPrefs.activeMobileEx || (state.exchanges[0] && state.exchanges[0].id) || "gate";
+let viewMode = uiPrefs.viewMode || "auto";
+let auditResults = {};
+
+const AUDIT_CLASS = {
+  maintenance: "audit-maint",
+  fee_diff: "audit-fee",
+  min_diff: "audit-fee",
+  status_diff: "audit-status"
+};
+const AUDIT_DOT_CLS = {
+  maintenance: "maint",
+  fee_diff: "fee",
+  min_diff: "fee",
+  status_diff: "status"
+};
+
+function getAuditFinding(ccy, netId, exId) {
+  const res = auditResults[ccy];
+  if (!res || !Array.isArray(res.findings)) return null;
+  return res.findings.find(f => f.network === netId && f.exchange === exId) || null;
+}
+
+function getExchangeAuditDot(ccy, exId) {
+  const res = auditResults[ccy];
+  if (!res || !Array.isArray(res.findings)) return "";
+  const list = res.findings.filter(f => f.exchange === exId);
+  if (!list.length) return "";
+  if (list.some(f => f.kind === "maintenance")) return "maint";
+  if (list.some(f => f.kind === "fee_diff" || f.kind === "min_diff")) return "fee";
+  return "status";
+}
+
+function focusAuditCell(netId, exId) {
+  if (isCardView()) {
+    activeMobileEx = exId;
+    saveUiPrefs();
+    renderMatrix();
+  } else {
+    collapsedExchanges.delete(exId);
+    saveCollapsed();
+    renderExBar();
+    renderMatrix();
+  }
+  const target = document.querySelector(`#matrixWrap [data-net="${CSS.escape(netId)}"][data-ex="${CSS.escape(exId)}"]`);
+  if (target && typeof target.scrollIntoView === "function") {
+    target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+  }
+}
+
+function applyAuditFinding(ccy, finding) {
+  const cell = ensureCell(ccy, finding.network, finding.exchange);
+  const live = finding.live || {};
+  if (typeof live.deposit_enabled === "boolean") cell.deposit_enabled = live.deposit_enabled;
+  if (finding.mode !== "deposit" && typeof live.withdraw_enabled === "boolean") {
+    cell.withdraw_enabled = live.withdraw_enabled;
+  }
+  if (finding.mode === "full") {
+    if (live.withdraw !== null && live.withdraw !== undefined) cell.withdraw = live.withdraw;
+    if (live.min_withdraw !== null && live.min_withdraw !== undefined) cell.min_withdraw = live.min_withdraw;
+    if (live.min_deposit !== null && live.min_deposit !== undefined) cell.min_deposit = live.min_deposit;
+  }
+  cell.source = "live";
+  const res = auditResults[ccy];
+  if (res && Array.isArray(res.findings)) {
+    res.findings = res.findings.filter(f => !(f.network === finding.network && f.exchange === finding.exchange));
+  }
+  saveState();
+  renderAll();
+  showToast(`已应用 ${finding.exchange_name} ${finding.network}`);
+}
+
+function renderAuditBar() {
+  const bar = document.getElementById("auditBar");
+  const btn = document.getElementById("btnAudit");
+  const res = auditResults[curCurrency];
+  if (!bar) return;
+  if (!res) {
+    bar.style.display = "none";
+    bar.innerHTML = "";
+    if (btn && !btn.disabled) btn.textContent = "巡检";
+    return;
+  }
+  const findings = res.findings || [];
+  if (btn && !btn.disabled) {
+    btn.textContent = findings.length ? `巡检 · ${findings.length}` : "巡检";
+  }
+  bar.style.display = "flex";
+  let html = "";
+  for (const [exId, info] of Object.entries(res.exchanges || {})) {
+    const cls = info.ok ? "ok" : "err";
+    const mark = info.ok ? "✓" : "×";
+    const tip = info.ok ? `${info.name} 实时接口正常` : `${info.name} 查询失败: ${info.error || "error"}`;
+    html += `<span class="audit-ex-pill ${cls}" title="${esc(tip)}">${esc(info.name)} ${mark}</span>`;
+  }
+  html += `<span class="ex-bar-sep"></span>`;
+  if (!findings.length) {
+    html += `<span style="color:var(--green);font-weight:600;">无差异</span><span style="color:var(--muted);">${esc(res.checked_at || "")}</span>`;
+  } else {
+    findings.forEach((f, idx) => {
+      const dotCls = AUDIT_DOT_CLS[f.kind] || "status";
+      html += `<span class="audit-chip ${dotCls}" data-afocus="${idx}" title="点击定位并展开"><span class="audit-dot ${dotCls}"></span><span>${esc(f.exchange_name)} · ${esc(f.network)} ${esc(f.summary)}</span><button type="button" class="audit-apply-btn" data-aapply="${idx}">应用</button></span>`;
+    });
+  }
+  html += `<button type="button" class="audit-close-btn" id="btnAuditClear" title="清除巡检标记">×</button>`;
+  bar.innerHTML = html;
+
+  bar.querySelectorAll("[data-afocus]").forEach(el => {
+    el.onclick = e => {
+      if (e.target.closest("[data-aapply]")) return;
+      const f = findings[Number(el.dataset.afocus)];
+      if (f) focusAuditCell(f.network, f.exchange);
+    };
+  });
+  bar.querySelectorAll("[data-aapply]").forEach(btnEl => {
+    btnEl.onclick = e => {
+      e.stopPropagation();
+      const f = findings[Number(btnEl.dataset.aapply)];
+      if (f) applyAuditFinding(curCurrency, f);
+    };
+  });
+  const clr = document.getElementById("btnAuditClear");
+  if (clr) {
+    clr.onclick = () => {
+      delete auditResults[curCurrency];
+      renderAuditBar();
+      renderExBar();
+      renderMatrix();
+    };
+  }
+}
+
+async function runLiveAudit() {
+  if (!IS_HTTP) {
+    showToast("需启动服务端后使用巡检");
+    return;
+  }
+  const btn = document.getElementById("btnAudit");
+  const targetCcy = curCurrency;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "巡检中…";
+  }
+  try {
+    const resp = await fetch(`/api/audit?currency=${encodeURIComponent(targetCcy)}&t=${Date.now()}`, { cache: "no-store" });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+    auditResults[targetCcy] = data;
+    if (btn) btn.disabled = false;
+    renderAuditBar();
+    renderExBar();
+    renderMatrix();
+    const cnt = (data.findings || []).length;
+    showToast(cnt ? `巡检完成：发现 ${cnt} 处差异` : "巡检通过 · 无差异");
+  } catch (err) {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "巡检";
+    }
+    showToast("巡检失败: " + ((err && err.message) ? err.message : String(err)));
+  }
+}
+
+function loadUiPrefs() {
+  try {
+    const raw = localStorage.getItem(UI_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return {
+          collapsed: Array.isArray(parsed.collapsed) ? parsed.collapsed : [],
+          activeMobileEx: typeof parsed.activeMobileEx === "string" ? parsed.activeMobileEx : "gate",
+          viewMode: (parsed.viewMode === "cards" || parsed.viewMode === "table") ? parsed.viewMode : "auto"
+        };
+      }
+    }
+  } catch (_) {}
+  return { collapsed: [], activeMobileEx: "gate", viewMode: "auto" };
+}
+
+function saveUiPrefs() {
+  try {
+    localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({
+      collapsed: Array.from(collapsedExchanges),
+      activeMobileEx,
+      viewMode
+    }));
+  } catch (_) {}
+}
+
+function loadCollapsed() {
+  return new Set(loadUiPrefs().collapsed);
+}
+
+function saveCollapsed() {
+  saveUiPrefs();
+}
+
+function isCardView() {
+  if (viewMode === "cards") return true;
+  if (viewMode === "table") return false;
+  return typeof window !== "undefined" && window.innerWidth <= 768;
+}
+
+function setSyncStatus(cls, text, titleText) {
+  const el = document.getElementById("syncStatus");
+  if (!el) return;
+  el.className = "sync-badge" + (cls ? " " + cls : "");
+  el.textContent = text;
+  el.title = titleText || "";
+  el.style.cursor = (cls === "err" && IS_HTTP) ? "pointer" : "default";
+}
+
+const ROLE_META = {
+  c2c: { label: "C2C", cls: "role-c2c" },
+  vcard: { label: "虚拟卡", cls: "role-vcard" },
+  fiat: { label: "法币出金", cls: "role-fiat" }
+};
+
+function renderRoleTags(ex) {
+  const roles = Array.isArray(ex && ex.roles) ? ex.roles.filter(r => ROLE_META[r]) : [];
+  if (!roles.length) return "";
+  const parts = roles.map(r => `<span class="${ROLE_META[r].cls}">${esc(ROLE_META[r].label)}</span>`);
+  return `<div class="role-line">${parts.join('<span class="role-sep">·</span>')}</div>`;
+}
+
+function getChannelKind(fromEx, toEx) {
+  if (!fromEx || !toEx || fromEx.id === toEx.id) return null;
+  const fRoles = Array.isArray(fromEx.roles) ? fromEx.roles : [];
+  const tRoles = Array.isArray(toEx.roles) ? toEx.roles : [];
+  if (!fRoles.includes("c2c")) return null;
+  if (tRoles.includes("fiat")) return "fiat";
+  if (tRoles.includes("vcard")) return "vcard";
+  return null;
+}
+
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function normalizeCell(c) {
+  if (!c || typeof c !== "object") {
+    return { withdraw_enabled: false, withdraw: null, deposit_enabled: false, deposit_fee: 0, min_deposit: null, min_withdraw: null, source: "ref" };
+  }
+  if (typeof c.withdraw_enabled !== "boolean") {
+    c.withdraw_enabled = (c.withdraw !== null && c.withdraw !== undefined);
+  }
+  if (c.withdraw === undefined) c.withdraw = null;
+  if (c.min_deposit === undefined) c.min_deposit = null;
+  if (c.min_withdraw === undefined) c.min_withdraw = null;
+  if (c.deposit_fee === undefined || c.deposit_fee === null) c.deposit_fee = 0;
+  c.deposit_enabled = Boolean(c.deposit_enabled);
+  if (!c.source) c.source = "ref";
+  return c;
+}
+
+function migrateState(data) {
+  let changed = false;
+  if (!Array.isArray(data.networks)) data.networks = clone(INITIAL_DATA.networks);
+  if (!Array.isArray(data.exchanges)) data.exchanges = clone(INITIAL_DATA.exchanges);
+  if (!data.currencies || typeof data.currencies !== "object") data.currencies = clone(INITIAL_DATA.currencies);
+
+  for (const ex of data.exchanges) {
+    if (!Array.isArray(ex.roles)) {
+      const defEx = INITIAL_DATA.exchanges.find(x => x.id === ex.id);
+      ex.roles = defEx && Array.isArray(defEx.roles) ? clone(defEx.roles) : [];
+      changed = true;
+    }
+  }
+
+  for (const [ccy, netMap] of Object.entries(data.currencies)) {
+    if (!netMap || typeof netMap !== "object") continue;
+    for (const [netId, exMap] of Object.entries(netMap)) {
+      if (!exMap || typeof exMap !== "object") continue;
+      for (const [exId, c] of Object.entries(exMap)) {
+        const hadWdEn = typeof c?.withdraw_enabled === "boolean";
+        const hadMin = c && ("min_withdraw" in c);
+        const hadMinDep = c && ("min_deposit" in c);
+        exMap[exId] = normalizeCell(c);
+        if (!hadWdEn || !hadMin || !hadMinDep) changed = true;
+      }
+    }
+  }
+
+  for (const defNet of INITIAL_DATA.networks) {
+    if (!data.networks.some(n => n.id === defNet.id)) {
+      data.networks.push(clone(defNet));
+      changed = true;
+    }
+    for (const ccy of Object.keys(data.currencies)) {
+      if (!data.currencies[ccy][defNet.id]) {
+        const tmpl = INITIAL_DATA.currencies[ccy] && INITIAL_DATA.currencies[ccy][defNet.id];
+        if (tmpl) {
+          data.currencies[ccy][defNet.id] = clone(tmpl);
+        } else {
+          data.currencies[ccy][defNet.id] = {};
+          for (const ex of data.exchanges) {
+            data.currencies[ccy][defNet.id][ex.id] = normalizeCell(null);
+          }
+        }
+        changed = true;
+      }
+    }
+  }
+  return { data, changed };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.currencies && parsed.exchanges && parsed.networks) {
+        const { data, changed } = migrateState(parsed);
+        if (changed) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+        }
+        return data;
+      }
+    }
+  } catch (_) {}
+  return clone(INITIAL_DATA);
+}
+
+let pushInFlight = false;
+let pushQueued = false;
+
+function saveState() {
+  state.updated_at = new Date().toISOString().slice(0, 10);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  if (IS_HTTP) {
+    setSyncStatus("busy", "同步中");
+    clearTimeout(saveState._t);
+    saveState._t = setTimeout(() => { pushToServer(); }, 200);
+  }
+}
+
+async function pushToServer() {
+  if (!IS_HTTP || typeof fetch !== "function") return;
+  if (pushInFlight) {
+    pushQueued = true;
+    return;
+  }
+  pushInFlight = true;
+  try {
+    do {
+      pushQueued = false;
+      setSyncStatus("busy", "同步中");
+      const resp = await fetch("/api/fees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    } while (pushQueued);
+    setSyncStatus("ok", "已同步", "服务端已保存");
+  } catch (err) {
+    const msg = (err && err.message) ? err.message : String(err);
+    setSyncStatus("err", "同步失败", `${msg}（点击重试）`);
+  } finally {
+    pushInFlight = false;
+  }
+}
+
+async function pullFromServer(silent) {
+  if (!IS_HTTP || typeof fetch !== "function") return;
+  try {
+    setSyncStatus("busy", "拉取中");
+    const resp = await fetch(`/api/fees?t=${Date.now()}`, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const parsed = await resp.json();
+    if (!parsed || !parsed.currencies || !parsed.exchanges || !parsed.networks) {
+      throw new Error("格式无效");
+    }
+    const { data } = migrateState(parsed);
+    state = data;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    setSyncStatus("ok", "已同步", "服务端最新");
+    renderAll();
+    if (!silent) showToast("已拉取最新数据");
+  } catch (err) {
+    const msg = (err && err.message) ? err.message : String(err);
+    setSyncStatus("err", "连接失败", msg);
+    if (!silent) showToast("拉取失败，使用本地缓存");
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+}
+
+function fmtNum(v) {
+  if (v === null || v === undefined || v === "") return "";
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "";
+  return Number(n.toFixed(6)).toString();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function ensureCell(ccy, netId, exId) {
+  state.currencies[ccy] = state.currencies[ccy] || {};
+  state.currencies[ccy][netId] = state.currencies[ccy][netId] || {};
+  if (!state.currencies[ccy][netId][exId]) {
+    state.currencies[ccy][netId][exId] = normalizeCell(null);
+  } else {
+    normalizeCell(state.currencies[ccy][netId][exId]);
+  }
+  return state.currencies[ccy][netId][exId];
+}
+
+let draggingExId = null;
+let dropInsertAfter = false;
+
+function moveItemInList(list, fromId, toId, insertAfter = false) {
+  if (!fromId || !toId || fromId === toId) return false;
+  const fromIdx = list.findIndex(x => x.id === fromId);
+  if (fromIdx < 0 || list.findIndex(x => x.id === toId) < 0) return false;
+  const [moved] = list.splice(fromIdx, 1);
+  const targetIdx = list.findIndex(x => x.id === toId);
+  const destIdx = insertAfter ? targetIdx + 1 : targetIdx;
+  list.splice(destIdx, 0, moved);
+  return destIdx !== fromIdx;
+}
+
+function reorderExchange(fromId, toId, insertAfter = false) {
+  if (!moveItemInList(state.exchanges, fromId, toId, insertAfter)) return false;
+  saveState();
+  renderAll();
+  showToast("已调整顺序");
+  return true;
+}
+
+const DRAG_OVER_CLASSES = ["drag-over-before", "drag-over-after", "drag-over-top", "drag-over-bottom"];
+
+function clearDragIndicators(root) {
+  (root || document).querySelectorAll(".dragging, .drag-over-before, .drag-over-after, .drag-over-top, .drag-over-bottom").forEach(el => {
+    el.classList.remove("dragging", ...DRAG_OVER_CLASSES);
+  });
+}
+
+function bindExchangeDrag(container, selector, axis = "x", onReorder = reorderExchange) {
+  if (!container) return;
+  const items = Array.from(container.querySelectorAll(selector));
+  for (const el of items) {
+    el.addEventListener("dragstart", e => {
+      if (el.tagName === "TH" && !el.classList.contains("collapsed-th") && e.target.closest("button")) {
+        e.preventDefault();
+        return;
+      }
+      draggingExId = el.dataset.exDrag;
+      if (!draggingExId) return;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", draggingExId);
+      }
+      el.classList.add("dragging");
+    });
+    el.addEventListener("dragover", e => {
+      if (!draggingExId || el.dataset.exDrag === draggingExId) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      const rect = el.getBoundingClientRect();
+      const pos = axis === "x" ? e.clientX : e.clientY;
+      const mid = axis === "x" ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
+      dropInsertAfter = pos > mid;
+      items.forEach(item => item.classList.remove(...DRAG_OVER_CLASSES));
+      const cls = axis === "x"
+        ? (dropInsertAfter ? "drag-over-after" : "drag-over-before")
+        : (dropInsertAfter ? "drag-over-bottom" : "drag-over-top");
+      el.classList.add(cls);
+    });
+    el.addEventListener("dragleave", e => {
+      if (!el.contains(e.relatedTarget)) {
+        el.classList.remove(...DRAG_OVER_CLASSES);
+      }
+    });
+    el.addEventListener("drop", e => {
+      e.preventDefault();
+      const fromId = draggingExId || (e.dataTransfer ? e.dataTransfer.getData("text/plain") : "");
+      const toId = el.dataset.exDrag;
+      const after = dropInsertAfter;
+      clearDragIndicators(document);
+      draggingExId = null;
+      onReorder(fromId, toId, after);
+    });
+    el.addEventListener("dragend", () => {
+      draggingExId = null;
+      clearDragIndicators(document);
+    });
+  }
+}
+
+function renderTabs() {
+  const wrap = document.getElementById("currencyTabs");
+  const ccys = Object.keys(state.currencies);
+  if (!ccys.includes(curCurrency) && ccys.length) curCurrency = ccys[0];
+  let html = "";
+  for (const c of ccys) {
+    html += `<button class="tab ${c === curCurrency ? "active" : ""}" data-ccy="${esc(c)}">${esc(c)}</button>`;
+  }
+  html += `<button class="tab-add" id="btnAddCcy" title="新增币种">+</button>`;
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".tab").forEach(b => {
+    b.onclick = () => { curCurrency = b.dataset.ccy; selectedRoute = null; renderAll(); };
+  });
+  document.getElementById("btnAddCcy").onclick = openAddCurrencyModal;
+}
+
+function renderExBar() {
+  const bar = document.getElementById("exBar");
+  if (isCardView()) {
+    bar.style.display = "none";
+    return;
+  }
+  bar.style.display = "flex";
+  let html = "";
+  for (const ex of state.exchanges) {
+    const isOpen = !collapsedExchanges.has(ex.id);
+    const dotCls = getExchangeAuditDot(curCurrency, ex.id);
+    const dotHtml = dotCls ? `<span class="audit-dot ${dotCls}"></span>` : "";
+    html += `<button class="ex-chip ex-draggable ${isOpen ? "open" : ""}" draggable="true" data-ex-drag="${esc(ex.id)}" data-exchip="${esc(ex.id)}" title="点击折叠 / 拖动排序">${isOpen ? "▾" : "▸"} ${esc(ex.name)}${dotHtml}</button>`;
+  }
+  html += `<span class="ex-bar-sep"></span>`;
+  html += `<button class="btn" id="btnExpandAll">全展</button>`;
+  html += `<button class="btn" id="btnCollapseAll">全折</button>`;
+  bar.innerHTML = html;
+
+  bindExchangeDrag(bar, "[data-ex-drag]", "x");
+
+  bar.querySelectorAll("[data-exchip]").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.exchip;
+      if (collapsedExchanges.has(id)) collapsedExchanges.delete(id);
+      else collapsedExchanges.add(id);
+      saveCollapsed();
+      renderExBar();
+      renderMatrix();
+    };
+  });
+  document.getElementById("btnExpandAll").onclick = () => {
+    collapsedExchanges.clear();
+    saveCollapsed();
+    renderExBar();
+    renderMatrix();
+  };
+  document.getElementById("btnCollapseAll").onclick = () => {
+    collapsedExchanges = new Set(state.exchanges.map(x => x.id));
+    saveCollapsed();
+    renderExBar();
+    renderMatrix();
+  };
+}
+
+function bindMatrixActions(wrap) {
+  wrap.querySelectorAll("[data-lock]").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.lock;
+      if (unlockedExchanges.has(id)) unlockedExchanges.delete(id);
+      else unlockedExchanges.add(id);
+      renderMatrix();
+      renderRoutes();
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="wden"]').forEach(btn => {
+    btn.onclick = () => {
+      const holder = btn.closest("[data-net]");
+      const { net, ex } = holder.dataset;
+      const cell = ensureCell(curCurrency, net, ex);
+      cell.withdraw_enabled = !cell.withdraw_enabled;
+      cell.source = "verified";
+      saveState();
+      renderMatrix();
+      renderRoutes();
+      if (cell.withdraw_enabled && (cell.withdraw === null || cell.withdraw === undefined)) {
+        const feeInput = document.querySelector(`#matrixWrap [data-net="${CSS.escape(net)}"][data-ex="${CSS.escape(ex)}"] input[data-act="wd"]`);
+        if (feeInput) feeInput.focus();
+      }
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="wd"]').forEach(wdInput => {
+    wdInput.onchange = () => {
+      const holder = wdInput.closest("[data-net]");
+      const cell = ensureCell(curCurrency, holder.dataset.net, holder.dataset.ex);
+      const raw = wdInput.value.trim();
+      if (raw === "") {
+        cell.withdraw = null;
+        cell.withdraw_enabled = false;
+      } else {
+        const val = Number(raw);
+        if (!Number.isFinite(val) || val < 0) {
+          wdInput.value = fmtNum(cell.withdraw);
+          showToast("请输入非负数字");
+          return;
+        }
+        cell.withdraw = val;
+        cell.withdraw_enabled = true;
+      }
+      cell.source = "verified";
+      saveState();
+      renderMatrix();
+      renderRoutes();
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="minwd"]').forEach(minInput => {
+    minInput.onchange = () => {
+      const holder = minInput.closest("[data-net]");
+      const cell = ensureCell(curCurrency, holder.dataset.net, holder.dataset.ex);
+      const raw = minInput.value.trim();
+      if (raw === "") {
+        cell.min_withdraw = null;
+      } else {
+        const val = Number(raw);
+        if (!Number.isFinite(val) || val < 0) {
+          minInput.value = fmtNum(cell.min_withdraw);
+          showToast("请输入非负数字");
+          return;
+        }
+        cell.min_withdraw = val;
+      }
+      cell.source = "verified";
+      saveState();
+      renderMatrix();
+      renderRoutes();
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="dep"]').forEach(btn => {
+    btn.onclick = () => {
+      const holder = btn.closest("[data-net]");
+      const cell = ensureCell(curCurrency, holder.dataset.net, holder.dataset.ex);
+      cell.deposit_enabled = !cell.deposit_enabled;
+      cell.source = "verified";
+      saveState();
+      renderMatrix();
+      renderRoutes();
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="mindep"]').forEach(minDepInput => {
+    minDepInput.onchange = () => {
+      const holder = minDepInput.closest("[data-net]");
+      const cell = ensureCell(curCurrency, holder.dataset.net, holder.dataset.ex);
+      const raw = minDepInput.value.trim();
+      if (raw === "") {
+        cell.min_deposit = null;
+      } else {
+        const val = Number(raw);
+        if (!Number.isFinite(val) || val < 0) {
+          minDepInput.value = fmtNum(cell.min_deposit);
+          showToast("请输入非负数字");
+          return;
+        }
+        cell.min_deposit = val;
+      }
+      cell.source = "verified";
+      saveState();
+      renderMatrix();
+      renderRoutes();
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="src"]').forEach(btn => {
+    btn.onclick = () => {
+      const holder = btn.closest("[data-net]");
+      const cell = ensureCell(curCurrency, holder.dataset.net, holder.dataset.ex);
+      cell.source = cell.source === "verified" ? "ref" : "verified";
+      saveState();
+      renderMatrix();
+    };
+  });
+
+  wrap.querySelectorAll('[data-act="depfee"]').forEach(depFeeInput => {
+    depFeeInput.onchange = () => {
+      const holder = depFeeInput.closest("[data-net]");
+      const cell = ensureCell(curCurrency, holder.dataset.net, holder.dataset.ex);
+      const val = Number(depFeeInput.value.trim() || "0");
+      if (!Number.isFinite(val) || val < 0) {
+        depFeeInput.value = fmtNum(cell.deposit_fee);
+        return;
+      }
+      cell.deposit_fee = val;
+      cell.source = "verified";
+      saveState();
+      renderMatrix();
+      renderRoutes();
+    };
+  });
+}
+
+function renderMobileCards(wrap, showDepFee, refOnly) {
+  if (!state.exchanges.some(x => x.id === activeMobileEx) && state.exchanges.length) {
+    activeMobileEx = state.exchanges[0].id;
+  }
+  const ex = state.exchanges.find(x => x.id === activeMobileEx);
+  if (!ex) { wrap.innerHTML = ""; return; }
+
+  let html = `<div class="mobile-ex-bar">`;
+  for (const item of state.exchanges) {
+    const isAct = item.id === ex.id;
+    const lockedTag = (item.deposit_only && !unlockedExchanges.has(item.id)) ? " 🔒" : "";
+    html += `<button class="mobile-ex-pill ex-draggable ${isAct ? "active" : ""}" draggable="true" data-ex-drag="${esc(item.id)}" data-mex="${esc(item.id)}">${esc(item.name)}${lockedTag}</button>`;
+  }
+  html += `</div>`;
+
+  const isLocked = ex.deposit_only && !unlockedExchanges.has(ex.id);
+  if (ex.deposit_only) {
+    html += `<div class="mobile-lock-bar">
+      <span>${esc(ex.name)} ${isLocked ? "仅充" : "已解锁"}</span>
+      <button class="lock-btn ${isLocked ? "" : "unlocked"}" data-lock="${esc(ex.id)}">${isLocked ? "解锁" : "锁定"}</button>
+    </div>`;
+  }
+
+  html += `<div class="cards-list">`;
+  for (const net of state.networks) {
+    const cell = ensureCell(curCurrency, net.id, ex.id);
+    const wdOn = !isLocked && !!cell.withdraw_enabled;
+    const needsFee = wdOn && (cell.withdraw === null || cell.withdraw === undefined);
+    const dimCls = (refOnly && cell.source !== "ref") ? " dimmed" : "";
+    const finding = getAuditFinding(curCurrency, net.id, ex.id);
+    const auditCls = finding ? ` ${AUDIT_CLASS[finding.kind] || ""}` : "";
+    const auditBadge = finding ? `<span class="audit-badge ${AUDIT_DOT_CLS[finding.kind] || "status"}">${esc(finding.summary)}</span>` : "";
+
+    html += `<div class="net-row-card${dimCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}">
+      <div class="net-card-head">
+        <div class="net-card-title">
+          <button class="src-btn" data-act="src"><span class="dot ${esc(cell.source)}"></span></button>
+          <div><div class="net-id">${esc(net.id)} ${auditBadge}</div><div class="net-name">${esc(net.name)}</div></div>
+        </div>
+        <div class="net-card-toggles">
+          <button class="wd-btn ${wdOn ? "on" : "off"}" data-act="wden" ${isLocked ? "disabled" : ""}>${wdOn ? "提✓" : "提×"}</button>
+          <button class="dep-btn ${cell.deposit_enabled ? "on" : "off"}" data-act="dep">${cell.deposit_enabled ? "充✓" : "充×"}</button>
+        </div>
+      </div>
+      <div class="net-card-grid">
+        <label class="mc-field ${wdOn ? "" : "muted"}">
+          <span>提费</span>
+          <input class="fee-input${needsFee ? " needs-fee" : ""}" type="number" inputmode="decimal" step="any" min="0" placeholder="-" value="${esc(fmtNum(cell.withdraw))}" ${isLocked ? "disabled" : ""} data-act="wd" />
+        </label>
+        <label class="mc-field ${wdOn ? "" : "muted"}">
+          <span>提最小</span>
+          <input class="fee-input" type="number" inputmode="decimal" step="any" min="0" placeholder="-" value="${esc(fmtNum(cell.min_withdraw))}" ${isLocked ? "disabled" : ""} data-act="minwd" />
+        </label>
+        <label class="mc-field ${cell.deposit_enabled ? "" : "muted"}">
+          <span>充最小</span>
+          <input class="fee-input" type="number" inputmode="decimal" step="any" min="0" placeholder="-" value="${esc(fmtNum(cell.min_deposit))}" data-act="mindep" />
+        </label>
+        ${showDepFee ? `<label class="mc-field ${cell.deposit_enabled ? "" : "muted"}">
+          <span>充费</span>
+          <input class="fee-input" type="number" inputmode="decimal" step="any" min="0" value="${esc(fmtNum(cell.deposit_fee))}" data-act="depfee" />
+        </label>` : ""}
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+  wrap.innerHTML = html;
+
+  bindExchangeDrag(wrap, ".mobile-ex-pill[data-ex-drag]", "x");
+  wrap.querySelectorAll("[data-mex]").forEach(btn => {
+    btn.onclick = () => {
+      activeMobileEx = btn.dataset.mex;
+      saveUiPrefs();
+      renderMatrix();
+    };
+  });
+  bindMatrixActions(wrap);
+}
+
+function renderMatrix() {
+  const showDepFee = document.getElementById("toggleDepFee").checked;
+  const refOnly = document.getElementById("toggleRefOnly").checked;
+  const cardMode = isCardView();
+  document.getElementById("matrixTitle").textContent = `${curCurrency} 链上费率`;
+  const viewBtn = document.getElementById("btnViewMode");
+  if (viewBtn) viewBtn.textContent = cardMode ? "表格" : "卡片";
+
+  let cntLive = 0, cntRef = 0, cntVerified = 0;
+  const curMap = state.currencies[curCurrency] || {};
+  for (const net of state.networks) {
+    for (const ex of state.exchanges) {
+      const c = (curMap[net.id] && curMap[net.id][ex.id]) || null;
+      if (!c) continue;
+      if (c.source === "live") cntLive++;
+      else if (c.source === "verified") cntVerified++;
+      else cntRef++;
+    }
+  }
+  document.getElementById("statsBar").innerHTML =
+    `<span class="stat-item" title="已核对"><span class="dot verified"></span>${cntVerified}</span>` +
+    `<span class="stat-item" title="待核对"><span class="dot ref"></span>${cntRef}</span>` +
+    `<span class="stat-item" title="API"><span class="dot live"></span>${cntLive}</span>`;
+
+  const wrap = document.getElementById("matrixWrap");
+  if (cardMode) {
+    renderMobileCards(wrap, showDepFee, refOnly);
+    return;
+  }
+
+  const colsPerEx = showDepFee ? 6 : 5;
+  let html = `<table class="matrix-table"><thead><tr><th class="net-col" rowspan="2">网络</th>`;
+  for (const ex of state.exchanges) {
+    const isCollapsed = collapsedExchanges.has(ex.id);
+    if (isCollapsed) {
+      html += `<th class="ex-group-start collapsed-th ex-draggable" colspan="1" draggable="true" data-ex-drag="${esc(ex.id)}" data-fold="${esc(ex.id)}" title="点击展开 ${esc(ex.name)} / 拖动排序">
+        <div class="ex-head"><span class="ex-head-row"><span>${esc(ex.name)}</span><span class="fold-btn">»</span></span>${renderRoleTags(ex)}</div>
+      </th>`;
+    } else {
+      const isLocked = ex.deposit_only && !unlockedExchanges.has(ex.id);
+      const lockHtml = ex.deposit_only
+        ? `<button class="lock-btn ${isLocked ? "" : "unlocked"}" data-lock="${esc(ex.id)}">${isLocked ? "🔒 仅充" : "🔓 解锁"}</button>`
+        : "";
+      html += `<th class="ex-group-start ex-draggable" colspan="${colsPerEx}" draggable="true" data-ex-drag="${esc(ex.id)}" title="拖动调整顺序">
+        <div class="ex-head"><span class="ex-head-row"><span>${esc(ex.name)}</span><button class="fold-btn" data-fold="${esc(ex.id)}" title="折叠">«</button></span>${renderRoleTags(ex)}${lockHtml}</div>
+      </th>`;
+    }
+  }
+  html += `</tr><tr>`;
+  for (const ex of state.exchanges) {
+    if (collapsedExchanges.has(ex.id)) {
+      html += `<th class="sub-th ex-group-start">摘要</th>`;
+    } else {
+      html += `<th class="sub-th ex-group-start">提</th><th class="sub-th">提费</th><th class="sub-th">提最小</th><th class="sub-th">充</th>`;
+      if (showDepFee) html += `<th class="sub-th">充费</th>`;
+      html += `<th class="sub-th">充最小</th>`;
+    }
+  }
+  html += `</tr></thead><tbody>`;
+
+  for (const net of state.networks) {
+    html += `<tr><td class="net-cell"><div class="net-id">${esc(net.id)}</div><div class="net-name">${esc(net.name)}</div></td>`;
+    for (const ex of state.exchanges) {
+      const cell = ensureCell(curCurrency, net.id, ex.id);
+      const isLocked = ex.deposit_only && !unlockedExchanges.has(ex.id);
+      const wdOn = !isLocked && !!cell.withdraw_enabled;
+      const dimCls = (refOnly && cell.source !== "ref") ? " dimmed" : "";
+      const finding = getAuditFinding(curCurrency, net.id, ex.id);
+      const auditCls = finding ? ` ${AUDIT_CLASS[finding.kind] || ""}` : "";
+      const auditTip = finding ? `\n[巡检] ${finding.summary}` : "";
+
+      if (collapsedExchanges.has(ex.id)) {
+        let sumHtml = `<span class="dot ${esc(cell.source)}" style="margin-right:3px;"></span>`;
+        if (wdOn) {
+          sumHtml += `<span class="sum-wd">${cell.withdraw !== null && cell.withdraw !== undefined ? esc(fmtNum(cell.withdraw)) : "?"}</span>`;
+        }
+        if (cell.deposit_enabled) {
+          sumHtml += `<span class="sum-dep">充</span>`;
+        }
+        if (!wdOn && !cell.deposit_enabled) {
+          sumHtml += `<span class="sum-none">—</span>`;
+        }
+        const tipParts = [
+          `${ex.name} · ${net.id}`,
+          `提: ${wdOn ? (cell.withdraw !== null && cell.withdraw !== undefined ? fmtNum(cell.withdraw) : "-") : "关"}${cell.min_withdraw !== null && cell.min_withdraw !== undefined ? ` (≥${fmtNum(cell.min_withdraw)})` : ""}`,
+          `充: ${cell.deposit_enabled ? "开" : "关"}${cell.min_deposit !== null && cell.min_deposit !== undefined ? ` (≥${fmtNum(cell.min_deposit)})` : ""}`
+        ];
+        html += `<td class="collapsed-td ex-group-start${dimCls}${auditCls}" data-fold="${esc(ex.id)}" title="${esc(tipParts.join("\n") + auditTip)}">${sumHtml}</td>`;
+        continue;
+      }
+
+      const needsFee = wdOn && (cell.withdraw === null || cell.withdraw === undefined);
+      const mutedCls = wdOn ? "" : " sub-muted";
+      const depMutedCls = cell.deposit_enabled ? "" : " sub-muted";
+      const auditAttr = finding ? ` title="[巡检] ${esc(finding.summary)}"` : "";
+
+      html += `<td class="sub-td ex-group-start${dimCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}"${auditAttr}>
+        <div class="wd-cell-inner">
+          <button class="src-btn" data-act="src" title="${esc(cell.source)}"><span class="dot ${esc(cell.source)}"></span></button>
+          <button class="wd-btn ${wdOn ? "on" : "off"}" data-act="wden" ${isLocked ? "disabled" : ""}>${wdOn ? "提✓" : "提×"}</button>
+        </div>
+      </td>`;
+      html += `<td class="sub-td${dimCls}${mutedCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}"${auditAttr}>
+        <input class="fee-input${needsFee ? " needs-fee" : ""}" type="number" inputmode="decimal" step="any" min="0" placeholder="-" value="${esc(fmtNum(cell.withdraw))}" ${isLocked ? "disabled" : ""} data-act="wd" />
+      </td>`;
+      html += `<td class="sub-td${dimCls}${mutedCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}"${auditAttr}>
+        <input class="fee-input" type="number" inputmode="decimal" step="any" min="0" placeholder="-" value="${esc(fmtNum(cell.min_withdraw))}" ${isLocked ? "disabled" : ""} data-act="minwd" />
+      </td>`;
+      html += `<td class="sub-td${dimCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}"${auditAttr}>
+        <button class="dep-btn ${cell.deposit_enabled ? "on" : "off"}" data-act="dep">${cell.deposit_enabled ? "充✓" : "充×"}</button>
+      </td>`;
+      if (showDepFee) {
+        html += `<td class="sub-td${dimCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}"${auditAttr}>
+          <input class="fee-input" type="number" inputmode="decimal" step="any" min="0" value="${esc(fmtNum(cell.deposit_fee))}" data-act="depfee" />
+        </td>`;
+      }
+      html += `<td class="sub-td${dimCls}${depMutedCls}${auditCls}" data-net="${esc(net.id)}" data-ex="${esc(ex.id)}"${auditAttr}>
+        <input class="fee-input" type="number" inputmode="decimal" step="any" min="0" placeholder="-" value="${esc(fmtNum(cell.min_deposit))}" data-act="mindep" />
+      </td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+
+  bindExchangeDrag(wrap, "thead th[data-ex-drag]", "x");
+  wrap.querySelectorAll("[data-fold]").forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.fold;
+      if (collapsedExchanges.has(id)) collapsedExchanges.delete(id);
+      else collapsedExchanges.add(id);
+      saveCollapsed();
+      renderExBar();
+      renderMatrix();
+    };
+  });
+  bindMatrixActions(wrap);
+}
+
+function computeRoutes(fromExId, toExId) {
+  const routes = [];
+  for (const net of state.networks) {
+    const fromCell = ensureCell(curCurrency, net.id, fromExId);
+    const toCell = ensureCell(curCurrency, net.id, toExId);
+    const fromEx = state.exchanges.find(x => x.id === fromExId);
+    const wdDisabled = fromEx && fromEx.deposit_only && !unlockedExchanges.has(fromExId);
+    if (wdDisabled || !fromCell.withdraw_enabled || fromCell.withdraw === null || fromCell.withdraw === undefined) continue;
+    if (!toCell.deposit_enabled) continue;
+    const depFee = Number(toCell.deposit_fee || 0);
+    const total = Number((fromCell.withdraw + depFee).toFixed(6));
+    routes.push({
+      netId: net.id,
+      netName: net.name,
+      withdraw: fromCell.withdraw,
+      depositFee: depFee,
+      total,
+      minWithdraw: fromCell.min_withdraw,
+      minDeposit: toCell.min_deposit,
+      fromSource: fromCell.source,
+      toSource: toCell.source
+    });
+  }
+  routes.sort((a, b) => a.total - b.total);
+  return routes;
+}
+
+function renderPrimaryChannels() {
+  const box = document.getElementById("primaryChannels");
+  if (!box) return;
+  const c2cExs = state.exchanges.filter(x => Array.isArray(x.roles) && x.roles.includes("c2c"));
+  const fiatExs = state.exchanges.filter(x => Array.isArray(x.roles) && x.roles.includes("fiat"));
+  const vcardExs = state.exchanges.filter(x => Array.isArray(x.roles) && x.roles.includes("vcard"));
+
+  const buildGroup = (title, sub, kind, targets) => {
+    const items = [];
+    const minByTarget = {};
+    for (const fromEx of c2cExs) {
+      for (const toEx of targets) {
+        if (fromEx.id === toEx.id) continue;
+        const routes = computeRoutes(fromEx.id, toEx.id);
+        const best = routes.length ? routes[0] : null;
+        if (best && (minByTarget[toEx.id] === undefined || best.total < minByTarget[toEx.id])) {
+          minByTarget[toEx.id] = best.total;
+        }
+        items.push({ fromEx, toEx, best });
+      }
+    }
+    let rowsHtml = "";
+    for (const it of items) {
+      const isSel = selectedRoute && selectedRoute.from === it.fromEx.id && selectedRoute.to === it.toEx.id;
+      if (!it.best) {
+        rowsHtml += `<button class="pc-row ${isSel ? "active" : ""}" data-pfrom="${esc(it.fromEx.id)}" data-pto="${esc(it.toEx.id)}">
+          <div class="pc-left"><span class="pc-pair">${esc(it.fromEx.name)} → ${esc(it.toEx.name)}</span><span class="pc-meta">—</span></div>
+          <div class="pc-right"><span class="pc-fee none">—</span></div>
+        </button>`;
+        continue;
+      }
+      const b = it.best;
+      const isLowest = b.total === minByTarget[it.toEx.id];
+      const feeCls = b.total <= 0.1 ? "" : (b.total <= 0.5 ? " mid" : " high");
+      const limits = [];
+      if (b.minWithdraw !== null && b.minWithdraw !== undefined) limits.push(`提≥${fmtNum(b.minWithdraw)}`);
+      if (b.minDeposit !== null && b.minDeposit !== undefined) limits.push(`充≥${fmtNum(b.minDeposit)}`);
+      const limitStr = limits.length ? ` · ${limits.join(" ")}` : "";
+      rowsHtml += `<button class="pc-row ${isSel ? "active" : ""}" data-pfrom="${esc(it.fromEx.id)}" data-pto="${esc(it.toEx.id)}">
+        <div class="pc-left">
+          <span class="pc-pair">${esc(it.fromEx.name)} → ${esc(it.toEx.name)}</span>
+          <span class="pc-meta">${esc(b.netId)}${esc(limitStr)}</span>
+        </div>
+        <div class="pc-right">
+          ${isLowest ? `<span class="pc-best">最优</span>` : ""}
+          <span class="pc-fee${feeCls}">${esc(fmtNum(b.total))}</span>
+        </div>
+      </button>`;
+    }
+    return `<div class="pc-col ${kind}">
+      <div class="pc-col-head"><span>${esc(title)}</span><span class="pc-col-sub">${esc(sub)}</span></div>
+      <div class="pc-list">${rowsHtml}</div>
+    </div>`;
+  };
+
+  box.innerHTML =
+    buildGroup("法币出金", fiatExs.map(x => x.name).join(" / "), "fiat", fiatExs) +
+    buildGroup("虚拟卡", vcardExs.map(x => x.name).join(" / "), "vcard", vcardExs);
+
+  box.querySelectorAll(".pc-row").forEach(btn => {
+    btn.onclick = () => {
+      selectedRoute = { from: btn.dataset.pfrom, to: btn.dataset.pto };
+      renderRoutes();
+      const detailEl = document.getElementById("routeDetail");
+      if (detailEl && typeof detailEl.scrollIntoView === "function") {
+        detailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+  });
+}
+
+function renderRoutePicker() {
+  const picker = document.getElementById("routePicker");
+  if (!picker) return;
+  const exs = state.exchanges;
+  if (!exs.length) { picker.innerHTML = ""; return; }
+  const defFrom = (selectedRoute && exs.some(x => x.id === selectedRoute.from))
+    ? selectedRoute.from
+    : (exs.find(x => !x.deposit_only)?.id || exs[0].id);
+  const defTo = (selectedRoute && exs.some(x => x.id === selectedRoute.to))
+    ? selectedRoute.to
+    : (exs.find(x => x.id !== defFrom)?.id || exs[0].id);
+
+  let optsFrom = "", optsTo = "";
+  for (const x of exs) {
+    optsFrom += `<option value="${esc(x.id)}" ${x.id === defFrom ? "selected" : ""}>${esc(x.name)}</option>`;
+    optsTo += `<option value="${esc(x.id)}" ${x.id === defTo ? "selected" : ""}>${esc(x.name)}</option>`;
+  }
+  picker.innerHTML = `<select class="route-select" id="pickFrom" aria-label="转出所">${optsFrom}</select>
+    <button class="btn" id="btnSwapRoute" title="互换">⇄</button>
+    <select class="route-select" id="pickTo" aria-label="转入所">${optsTo}</select>
+    <button class="btn primary" id="btnPickQuery">查链路</button>`;
+
+  const applyPick = () => {
+    const f = document.getElementById("pickFrom").value;
+    const t = document.getElementById("pickTo").value;
+    if (f === t) {
+      showToast("请选择不同交易所");
+      return;
+    }
+    selectedRoute = { from: f, to: t };
+    renderRoutes();
+  };
+  document.getElementById("pickFrom").onchange = applyPick;
+  document.getElementById("pickTo").onchange = applyPick;
+  document.getElementById("btnSwapRoute").onclick = () => {
+    const fEl = document.getElementById("pickFrom");
+    const tEl = document.getElementById("pickTo");
+    const tmp = fEl.value;
+    fEl.value = tEl.value;
+    tEl.value = tmp;
+    applyPick();
+  };
+  document.getElementById("btnPickQuery").onclick = applyPick;
+}
+
+function renderRoutes() {
+  document.getElementById("routeTitle").textContent = `${curCurrency} 路由矩阵`;
+  renderPrimaryChannels();
+  renderRoutePicker();
+  const focusMain = !!document.getElementById("toggleMainRoutes")?.checked;
+  let html = `<table class="route-table"><thead><tr><th class="net-col">转出 \\ 转入</th>`;
+  for (const toEx of state.exchanges) {
+    html += `<th class="ex-draggable" draggable="true" data-ex-drag="${esc(toEx.id)}" title="拖动调整顺序"><div>${esc(toEx.name)}</div>${renderRoleTags(toEx)}</th>`;
+  }
+  html += `</tr></thead><tbody>`;
+
+  for (const fromEx of state.exchanges) {
+    html += `<tr><td class="net-cell ex-draggable" draggable="true" data-ex-drag="${esc(fromEx.id)}" title="拖动调整顺序"><div>${esc(fromEx.name)}${fromEx.deposit_only && !unlockedExchanges.has(fromEx.id) ? ' <span class="ex-sub">(仅充)</span>' : ""}</div>${renderRoleTags(fromEx)}</td>`;
+    for (const toEx of state.exchanges) {
+      if (fromEx.id === toEx.id) {
+        html += `<td class="route-cell self">—</td>`;
+        continue;
+      }
+      const chKind = getChannelKind(fromEx, toEx);
+      const chCls = chKind === "fiat" ? " ch-fiat" : (chKind === "vcard" ? " ch-vcard" : "");
+      const dimCls = (focusMain && !chKind) ? " ch-dimmed" : "";
+      const routes = computeRoutes(fromEx.id, toEx.id);
+      const isSel = selectedRoute && selectedRoute.from === fromEx.id && selectedRoute.to === toEx.id;
+      if (!routes.length) {
+        html += `<td class="route-cell fee-none${chCls}${dimCls} ${isSel ? "selected" : ""}" data-from="${esc(fromEx.id)}" data-to="${esc(toEx.id)}">—</td>`;
+      } else {
+        const best = routes[0];
+        const cls = best.total <= 0.1 ? "fee-low" : (best.total <= 0.5 ? "fee-mid" : "fee-high");
+        const tied = routes.filter(r => r.total === best.total);
+        const netText = tied.length > 1 ? `${tied[0].netId}+${tied.length - 1}` : best.netId;
+        const limitParts = [];
+        if (best.minWithdraw !== null && best.minWithdraw !== undefined) limitParts.push(`提≥${fmtNum(best.minWithdraw)}`);
+        if (best.minDeposit !== null && best.minDeposit !== undefined) limitParts.push(`充≥${fmtNum(best.minDeposit)}`);
+        const limitTip = limitParts.length ? ` · ${limitParts.join(" ")}` : "";
+        const chTag = chKind === "fiat" ? "[法币] " : (chKind === "vcard" ? "[虚拟卡] " : "");
+        const tip = `${chTag}${best.netId} · ${fmtNum(best.total)} ${curCurrency}${limitTip}`;
+        html += `<td class="route-cell ${cls}${chCls}${dimCls} ${isSel ? "selected" : ""}" data-from="${esc(fromEx.id)}" data-to="${esc(toEx.id)}" title="${esc(tip)}">
+          <div class="route-fee">${esc(fmtNum(best.total))}</div>
+          <div class="route-net">${esc(netText)}</div>
+        </td>`;
+      }
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+
+  const wrap = document.getElementById("routeWrap");
+  wrap.innerHTML = html;
+  bindExchangeDrag(wrap, "thead th[data-ex-drag]", "x");
+  bindExchangeDrag(wrap, "tbody td.net-cell[data-ex-drag]", "y");
+  wrap.querySelectorAll(".route-cell[data-from]").forEach(td => {
+    td.onclick = () => {
+      selectedRoute = { from: td.dataset.from, to: td.dataset.to };
+      renderRoutes();
+    };
+  });
+  renderRouteDetail();
+}
+
+function renderRouteDetail() {
+  const box = document.getElementById("routeDetail");
+  if (!selectedRoute) {
+    box.style.display = "none";
+    return;
+  }
+  const fromEx = state.exchanges.find(x => x.id === selectedRoute.from);
+  const toEx = state.exchanges.find(x => x.id === selectedRoute.to);
+  if (!fromEx || !toEx) { box.style.display = "none"; return; }
+  const routes = computeRoutes(fromEx.id, toEx.id);
+  box.style.display = "block";
+  let body = `<div class="detail-title"><span>${esc(curCurrency)} · ${esc(fromEx.name)} → ${esc(toEx.name)} (${routes.length})</span><button class="btn" id="closeDetail">收起</button></div>`;
+  if (!routes.length) {
+    body += `<div style="color:var(--muted)">无可用网络</div>`;
+  } else {
+    const bestFee = routes[0].total;
+    body += `<div class="detail-list">`;
+    for (const r of routes) {
+      const feeBreak = r.depositFee > 0 ? `${fmtNum(r.withdraw)}+${fmtNum(r.depositFee)}=${fmtNum(r.total)}` : fmtNum(r.total);
+      const limitParts = [];
+      if (r.minWithdraw !== null && r.minWithdraw !== undefined) limitParts.push(`提≥${fmtNum(r.minWithdraw)}`);
+      if (r.minDeposit !== null && r.minDeposit !== undefined) limitParts.push(`充≥${fmtNum(r.minDeposit)}`);
+      body += `<div class="detail-item ${r.total === bestFee ? "best" : ""}">
+        <div>
+          <div><b>${esc(r.netId)}</b></div>
+          <div class="detail-meta"><span class="dot ${esc(r.fromSource)}"></span><span class="dot ${esc(r.toSource)}"></span><span>${esc(limitParts.join(" ") || r.netName)}</span></div>
+        </div>
+        <div class="route-fee">${esc(feeBreak)}</div>
+      </div>`;
+    }
+    body += `</div>`;
+  }
+  box.innerHTML = body;
+  document.getElementById("closeDetail").onclick = () => { selectedRoute = null; renderRoutes(); };
+}
+
+function renderAll() {
+  renderTabs();
+  renderAuditBar();
+  renderExBar();
+  renderMatrix();
+  renderRoutes();
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function toYaml(obj) {
+  const lines = [`schema_version: ${obj.schema_version}`, `updated_at: "${obj.updated_at}"`, "exchanges:"];
+  for (const ex of obj.exchanges) {
+    lines.push(`  - id: ${ex.id}`);
+    lines.push(`    name: "${ex.name}"`);
+    lines.push(`    deposit_only: ${!!ex.deposit_only}`);
+    lines.push(`    roles: [${(ex.roles || []).join(", ")}]`);
+  }
+  lines.push("networks:");
+  for (const net of obj.networks) {
+    lines.push(`  - id: ${net.id}`);
+    lines.push(`    name: "${net.name}"`);
+  }
+  lines.push("currencies:");
+  for (const [ccy, netMap] of Object.entries(obj.currencies)) {
+    lines.push(`  ${ccy}:`);
+    for (const [netId, exMap] of Object.entries(netMap)) {
+      lines.push(`    ${netId}:`);
+      for (const [exId, c] of Object.entries(exMap)) {
+        const mw = (c.min_withdraw === null || c.min_withdraw === undefined) ? "null" : c.min_withdraw;
+        const md = (c.min_deposit === null || c.min_deposit === undefined) ? "null" : c.min_deposit;
+        const w = (c.withdraw === null || c.withdraw === undefined) ? "null" : c.withdraw;
+        lines.push(`      ${exId}: { withdraw_enabled: ${!!c.withdraw_enabled}, withdraw: ${w}, min_withdraw: ${mw}, deposit_enabled: ${!!c.deposit_enabled}, deposit_fee: ${c.deposit_fee || 0}, min_deposit: ${md}, source: "${c.source}" }`);
+      }
+    }
+  }
+  return lines.join("\n") + "\n";
+}
+
+function toCsv() {
+  const hdr = ["currency", "network", "exchange", "withdraw_enabled", "withdraw_fee", "min_withdraw", "deposit_enabled", "deposit_fee", "min_deposit", "source"];
+  const rows = [hdr.join(",")];
+  for (const net of state.networks) {
+    for (const ex of state.exchanges) {
+      const c = ensureCell(curCurrency, net.id, ex.id);
+      rows.push([
+        curCurrency,
+        net.id,
+        ex.id,
+        c.withdraw_enabled ? "1" : "0",
+        c.withdraw === null ? "" : c.withdraw,
+        c.min_withdraw === null ? "" : c.min_withdraw,
+        c.deposit_enabled ? "1" : "0",
+        c.deposit_fee || 0,
+        c.min_deposit === null ? "" : c.min_deposit,
+        c.source
+      ].join(","));
+    }
+  }
+  return "\uFEFF" + rows.join("\n") + "\n";
+}
+
+function openModal(title, bodyHtml, onOk) {
+  const bd = document.getElementById("modalBackdrop");
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  bd.classList.add("open");
+  const close = () => bd.classList.remove("open");
+  document.getElementById("modalCancel").onclick = close;
+  document.getElementById("modalOk").onclick = () => {
+    if (onOk() !== false) close();
+  };
+}
+
+function openAddCurrencyModal() {
+  openModal("新增币种", `<label>代号<input type="text" id="mCcy" placeholder="ETH" /></label>`, () => {
+    const id = document.getElementById("mCcy").value.trim().toUpperCase();
+    if (!id) return false;
+    if (state.currencies[id]) { showToast("币种已存在"); return false; }
+    state.currencies[id] = {};
+    for (const n of state.networks) {
+      for (const e of state.exchanges) ensureCell(id, n.id, e.id);
+    }
+    curCurrency = id;
+    saveState();
+    renderAll();
+    showToast(`已新增 ${id}`);
+  });
+}
+
+function closeMoreMenu() {
+  document.getElementById("moreMenu")?.classList.remove("open");
+}
+
+document.getElementById("btnMoreMenu").onclick = e => {
+  e.stopPropagation();
+  document.getElementById("moreMenu").classList.toggle("open");
+};
+document.addEventListener("click", e => {
+  const wrap = document.querySelector(".menu-wrap");
+  if (wrap && !wrap.contains(e.target)) closeMoreMenu();
+});
+
+document.getElementById("btnAddNet").onclick = () => {
+  closeMoreMenu();
+  openModal("新增网络", `
+    <label>代号<input type="text" id="mNetId" placeholder="SUI" /></label>
+    <label>名称<input type="text" id="mNetName" placeholder="Sui" /></label>
+  `, () => {
+    const id = document.getElementById("mNetId").value.trim().toUpperCase();
+    const name = document.getElementById("mNetName").value.trim() || id;
+    if (!id) return false;
+    if (state.networks.some(n => n.id === id)) { showToast("网络已存在"); return false; }
+    state.networks.push({ id, name });
+    for (const ccy of Object.keys(state.currencies)) {
+      for (const e of state.exchanges) ensureCell(ccy, id, e.id);
+    }
+    saveState();
+    renderAll();
+    showToast(`已新增 ${id}`);
+  });
+};
+
+document.getElementById("btnAddEx").onclick = () => {
+  closeMoreMenu();
+  openModal("新增交易所", `
+    <label>标识<input type="text" id="mExId" placeholder="bitget" /></label>
+    <label>名称<input type="text" id="mExName" placeholder="Bitget" /></label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted);">
+      <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" name="mExRole" value="c2c" /> C2C</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" name="mExRole" value="vcard" /> 虚拟卡</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" name="mExRole" value="fiat" /> 法币出金</label>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="mExDepOnly" /> 仅允许充值</label>
+  `, () => {
+    const id = document.getElementById("mExId").value.trim().toLowerCase();
+    const name = document.getElementById("mExName").value.trim() || id;
+    const deposit_only = document.getElementById("mExDepOnly").checked;
+    const roles = Array.from(document.querySelectorAll('input[name="mExRole"]:checked')).map(el => el.value);
+    if (!id) return false;
+    if (state.exchanges.some(e => e.id === id)) { showToast("交易所已存在"); return false; }
+    state.exchanges.push({ id, name, deposit_only, roles, note: deposit_only ? "仅充" : "" });
+    for (const ccy of Object.keys(state.currencies)) {
+      for (const n of state.networks) ensureCell(ccy, n.id, id);
+    }
+    saveState();
+    renderAll();
+    showToast(`已新增 ${name}`);
+  });
+};
+
+function openSortExchangesModal() {
+  const draft = state.exchanges.slice();
+  const renderSortRows = () => {
+    const list = document.getElementById("sortExList");
+    if (!list) return;
+    list.innerHTML = draft.map((ex, idx) => `
+      <div class="sort-row ex-draggable" draggable="true" data-ex-drag="${esc(ex.id)}">
+        <span class="sort-handle" aria-hidden="true">⋮⋮</span>
+        <div class="sort-info">
+          <span class="sort-name">${esc(ex.name)}</span>
+          ${renderRoleTags(ex)}
+        </div>
+        <div class="sort-btns">
+          <button type="button" class="sort-move-btn" data-dir="-1" data-idx="${idx}" ${idx === 0 ? "disabled" : ""} title="上移">↑</button>
+          <button type="button" class="sort-move-btn" data-dir="1" data-idx="${idx}" ${idx === draft.length - 1 ? "disabled" : ""} title="下移">↓</button>
+        </div>
+      </div>
+    `).join("");
+    bindExchangeDrag(list, ".sort-row[data-ex-drag]", "y", (fromId, toId, after) => {
+      if (moveItemInList(draft, fromId, toId, after)) renderSortRows();
+    });
+    list.querySelectorAll(".sort-move-btn").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.idx);
+        const targetIdx = idx + Number(btn.dataset.dir);
+        if (targetIdx < 0 || targetIdx >= draft.length) return;
+        const [item] = draft.splice(idx, 1);
+        draft.splice(targetIdx, 0, item);
+        renderSortRows();
+      };
+    });
+  };
+  openModal("交易所排序", `<div class="sort-list" id="sortExList"></div>`, () => {
+    const changed = draft.some((ex, idx) => state.exchanges[idx]?.id !== ex.id);
+    if (changed) {
+      state.exchanges = draft;
+      saveState();
+      renderAll();
+      showToast("已调整顺序");
+    }
+  });
+  renderSortRows();
+}
+
+document.getElementById("btnSortEx").onclick = () => {
+  closeMoreMenu();
+  openSortExchangesModal();
+};
+
+document.getElementById("toggleDepFee").onchange = renderMatrix;
+document.getElementById("toggleRefOnly").onchange = renderMatrix;
+document.getElementById("toggleMainRoutes").onchange = renderRoutes;
+
+document.getElementById("btnExportJson").onclick = () => {
+  closeMoreMenu();
+  downloadFile("crypto-transfer-fees.json", JSON.stringify(state, null, 2) + "\n", "application/json");
+  showToast("已导出 JSON");
+};
+document.getElementById("btnExportYaml").onclick = () => {
+  closeMoreMenu();
+  downloadFile("crypto-transfer-fees.yaml", toYaml(state), "text/yaml");
+  showToast("已导出 YAML");
+};
+document.getElementById("btnExportCsv").onclick = () => {
+  closeMoreMenu();
+  downloadFile(`crypto-transfer-fees-${curCurrency}.csv`, toCsv(), "text/csv;charset=utf-8");
+  showToast("已导出 CSV");
+};
+document.getElementById("btnCopyJson").onclick = async () => {
+  closeMoreMenu();
+  const txt = JSON.stringify(state, null, 2) + "\n";
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast("已复制 JSON");
+  } catch {
+    openModal("复制 JSON", `<textarea rows="12" readonly>${esc(txt)}</textarea>`, () => true);
+  }
+};
+
+document.getElementById("btnImport").onclick = () => {
+  closeMoreMenu();
+  document.getElementById("fileInput").click();
+};
+document.getElementById("fileInput").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!parsed.currencies || !parsed.exchanges || !parsed.networks) throw new Error("格式错误");
+      state = migrateState(parsed).data;
+      curCurrency = Object.keys(state.currencies)[0] || "USDT";
+      selectedRoute = null;
+      saveState();
+      renderAll();
+      showToast("导入成功");
+    } catch (err) {
+      showToast("导入失败: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+};
+
+document.getElementById("btnReset").onclick = () => {
+  closeMoreMenu();
+  if (!confirm("重置为初始数据并覆盖当前修改？")) return;
+  state = clone(INITIAL_DATA);
+  curCurrency = "USDT";
+  selectedRoute = null;
+  unlockedExchanges.clear();
+  saveState();
+  renderAll();
+  showToast("已重置");
+};
+
+renderAll();
+
+document.getElementById("btnViewMode").onclick = () => {
+  viewMode = isCardView() ? "table" : "cards";
+  lastCardMode = isCardView();
+  saveUiPrefs();
+  renderAll();
+};
+
+const pullBtn = document.getElementById("btnPullServer");
+const auditBtn = document.getElementById("btnAudit");
+const syncBadge = document.getElementById("syncStatus");
+if (IS_HTTP) {
+  pullBtn.style.display = "inline-flex";
+  pullBtn.onclick = () => pullFromServer(false);
+  if (auditBtn) {
+    auditBtn.style.display = "inline-flex";
+    auditBtn.onclick = runLiveAudit;
+  }
+  if (syncBadge) {
+    syncBadge.onclick = () => {
+      if (syncBadge.classList.contains("err")) pushToServer();
+    };
+  }
+  pullFromServer(true);
+} else {
+  setSyncStatus("", "离线");
+}
+
+let lastCardMode = isCardView();
+window.addEventListener("resize", () => {
+  const cur = isCardView();
+  if (cur !== lastCardMode) {
+    lastCardMode = cur;
+    renderAll();
+  }
+});
+</script>
+</body>
+</html>

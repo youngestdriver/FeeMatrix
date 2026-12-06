@@ -1,0 +1,1910 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-06",
+  "note": "默认所有充值费 deposit_fee 为 0；withdraw_enabled/deposit_enabled 控制提充开关，withdraw=null 表示未填提现费，min_withdraw/min_deposit 分别为最小提现/最小充值金额；source: live=API实测, ref=参考待核对, verified=人工已核对。",
+  "exchanges": [
+    {
+      "id": "okx",
+      "name": "OKX",
+      "deposit_only": false,
+      "note": "C2C 入口，费率参考待核对",
+      "roles": [
+        "c2c"
+      ]
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "deposit_only": false,
+      "note": "USDT/USDC 提现费来自 2026-12-06 公开 API 实测",
+      "roles": [
+        "c2c"
+      ]
+    },
+    {
+      "id": "bitget",
+      "name": "bitget",
+      "deposit_only": false,
+      "roles": [
+        "c2c"
+      ],
+      "note": ""
+    },
+    {
+      "id": "gate",
+      "name": "Gate",
+      "deposit_only": false,
+      "note": "链状态来自 2026-12-06 API，费率参考待核对",
+      "roles": [
+        "c2c",
+        "vcard"
+      ]
+    },
+    {
+      "id": "bybit",
+      "name": "Bybit",
+      "deposit_only": false,
+      "note": "费率参考待核对",
+      "roles": [
+        "vcard"
+      ]
+    },
+    {
+      "id": "kraken",
+      "name": "Kraken",
+      "deposit_only": false,
+      "note": "EUR/GBP 法币出金交易所，费率参考待核对",
+      "roles": [
+        "fiat"
+      ]
+    },
+    {
+      "id": "neverless",
+      "name": "Neverless",
+      "deposit_only": false,
+      "note": "EUR SEPA Instant 0 费出金所，充值费默认填 0（如有 0.01 等扣费可开启「显示充值费」修改）",
+      "roles": [
+        "fiat"
+      ]
+    },
+    {
+      "id": "coinbase",
+      "name": "Coinbase",
+      "deposit_only": true,
+      "note": "仅支持存入加密货币、无法提现发送（2026-12-06 公开 API 实测可充网络）",
+      "roles": []
+    }
+  ],
+  "networks": [
+    {
+      "id": "ARBITRUM",
+      "name": "Arbitrum One"
+    },
+    {
+      "id": "POLYGON",
+      "name": "Polygon PoS"
+    },
+    {
+      "id": "BSC",
+      "name": "BSC (BEP20)"
+    },
+    {
+      "id": "OPBNB",
+      "name": "opBNB"
+    },
+    {
+      "id": "SOL",
+      "name": "Solana"
+    },
+    {
+      "id": "TRC20",
+      "name": "Tron (TRC20)"
+    },
+    {
+      "id": "TON",
+      "name": "TON"
+    },
+    {
+      "id": "APT",
+      "name": "Aptos"
+    },
+    {
+      "id": "AVAXC",
+      "name": "Avalanche C-Chain"
+    },
+    {
+      "id": "PLASMA",
+      "name": "Plasma"
+    },
+    {
+      "id": "ERC20",
+      "name": "Ethereum (ERC20)"
+    },
+    {
+      "id": "TEMPO",
+      "name": "Tempo"
+    }
+  ],
+  "currencies": {
+    "USDT": {
+      "ARBITRUM": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.05,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.05,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.0021,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2.5,
+          "min_withdraw": 4,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": true,
+          "withdraw": 0.01,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "POLYGON": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.05,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.05,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.0036,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.03,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.07,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2,
+          "min_withdraw": 2,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.07,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "BSC": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.5,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.01,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.15,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 10,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.01,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "OPBNB": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.05,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.05,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.015,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        }
+      },
+      "SOL": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.25,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.25,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.17,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.7,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 10,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.6023,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.4,
+          "min_withdraw": 0.1205,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "TRC20": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 1.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 11.5,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 2,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 1,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 2,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 1.3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 2.6,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2,
+          "min_withdraw": 5,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 1.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "TON": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.3,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.015,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.15,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2.5,
+          "min_withdraw": 2.4,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.15,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "APT": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.05,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.05,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.00051,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.002,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 0,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 5,
+          "min_withdraw": 1.06,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.03,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "AVAXC": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.05,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.05,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.0095,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.04,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 10,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2.5,
+          "min_withdraw": 4,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": true,
+          "withdraw": 0.01,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.04,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "PLASMA": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.05,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1.05,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 1.7e-06,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.012,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 2,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2.5,
+          "min_withdraw": 1.9,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.012,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.1,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "ERC20": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 1.06,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 2.06,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.13,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.6,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.8,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 6,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.3839,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 2.5,
+          "min_withdraw": 0.0768,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": true,
+          "withdraw": 0.07,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 2,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.5,
+          "min_withdraw": 5,
+          "source": "verified"
+        }
+      },
+      "TEMPO": {
+        "gate": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.00052,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "binance": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 5,
+          "min_withdraw": 2.4,
+          "source": "verified"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "verified"
+        }
+      }
+    },
+    "USDC": {
+      "ARBITRUM": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 4,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1499,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "POLYGON": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.12,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 2,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.12,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "BSC": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1499,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "OPBNB": {
+        "gate": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        }
+      },
+      "SOL": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 0.65,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 0.8,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "TRC20": {
+        "gate": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        }
+      },
+      "TON": {
+        "gate": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        }
+      },
+      "APT": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.04,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 5,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "AVAXC": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 0.1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 0.056,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 1,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 0.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 0.056,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.01,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "PLASMA": {
+        "gate": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        }
+      },
+      "ERC20": {
+        "gate": {
+          "withdraw_enabled": true,
+          "withdraw": 3,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": true,
+          "withdraw": 4,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": true,
+          "withdraw": 1,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": 3,
+          "source": "live"
+        },
+        "bybit": {
+          "withdraw_enabled": true,
+          "withdraw": 5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": true,
+          "withdraw": 1.5,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        },
+        "bitget": {
+          "withdraw_enabled": true,
+          "withdraw": 2,
+          "deposit_enabled": true,
+          "deposit_fee": 0,
+          "min_deposit": 0.5,
+          "min_withdraw": 5,
+          "source": "live"
+        }
+      },
+      "TEMPO": {
+        "gate": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "okx": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "binance": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "bybit": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "kraken": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "neverless": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "coinbase": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "ref"
+        },
+        "bitget": {
+          "withdraw_enabled": false,
+          "withdraw": null,
+          "deposit_enabled": false,
+          "deposit_fee": 0,
+          "min_deposit": null,
+          "min_withdraw": null,
+          "source": "live"
+        }
+      }
+    }
+  }
+}
