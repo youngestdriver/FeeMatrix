@@ -8,6 +8,7 @@ import concurrent.futures
 import datetime
 import json
 import os
+import shutil
 import socket
 import sys
 import tempfile
@@ -20,10 +21,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = Path(os.environ.get("FEEMATRIX_DATA_DIR") or str(BASE_DIR)).resolve()
 HTML_FILE = BASE_DIR / "crypto-fee-editor.html"
-JSON_FILE = BASE_DIR / "crypto-transfer-fees.json"
+SEED_JSON_FILE = BASE_DIR / "crypto-transfer-fees.json"
+JSON_FILE = DATA_DIR / "crypto-transfer-fees.json"
 MAX_BODY_BYTES = 2 * 1024 * 1024
 FILE_LOCK = threading.Lock()
+
+
+def _ensure_data_file() -> None:
+    """Ensure DATA_DIR exists and seed JSON_FILE from SEED_JSON_FILE if missing."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not JSON_FILE.is_file() and SEED_JSON_FILE.is_file() and JSON_FILE != SEED_JSON_FILE:
+        shutil.copyfile(SEED_JSON_FILE, JSON_FILE)
 CACHE_LOCK = threading.Lock()
 BINANCE_CACHE = {"ts": 0.0, "data": None}
 AUDIT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
@@ -207,6 +217,7 @@ AUDIT_FETCHERS = {
 def run_live_audit(currency: str) -> dict:
     ccy = (currency or "USDT").strip().upper()
     with FILE_LOCK:
+        _ensure_data_file()
         if not JSON_FILE.is_file():
             raise FileNotFoundError("crypto-transfer-fees.json not found")
         local_data = json.loads(JSON_FILE.read_text(encoding="utf-8"))
@@ -369,6 +380,7 @@ class FeeEditorHandler(BaseHTTPRequestHandler):
 
         if path in ("/api/fees", "/crypto-transfer-fees.json"):
             with FILE_LOCK:
+                _ensure_data_file()
                 if not JSON_FILE.is_file():
                     self._send_json(HTTPStatus.NOT_FOUND, {"error": "crypto-transfer-fees.json not found"})
                     return
@@ -442,7 +454,8 @@ class FeeEditorHandler(BaseHTTPRequestHandler):
 
         formatted = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         with FILE_LOCK:
-            fd, tmp_name = tempfile.mkstemp(prefix=".crypto-fees-", suffix=".tmp", dir=str(BASE_DIR))
+            _ensure_data_file()
+            fd, tmp_name = tempfile.mkstemp(prefix=".crypto-fees-", suffix=".tmp", dir=str(DATA_DIR))
             try:
                 with os.fdopen(fd, "wb") as fh:
                     fh.write(formatted)
@@ -488,6 +501,9 @@ def main() -> int:
     parser.add_argument("--host", default="0.0.0.0", help="Bind address (default: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=8888, help="Bind port (default: 8888)")
     args = parser.parse_args()
+
+    with FILE_LOCK:
+        _ensure_data_file()
 
     server = create_server(args.host, args.port)
     bind_desc = f"[::]:{args.port} (IPv4+IPv6)" if server.address_family == socket.AF_INET6 else f"{args.host}:{args.port}"

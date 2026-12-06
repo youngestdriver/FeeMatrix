@@ -1,5 +1,7 @@
 __pycache__/
 *.py[cod]
+data/
+compose.override.yml
 .crypto-fees-*.tmp
 .tmp-*
 .env

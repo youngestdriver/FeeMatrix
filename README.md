@@ -13,6 +13,17 @@ Lightweight, zero-dependency web matrix and local JSON store for comparing cross
 
 ## Quick Start
 
+### Option 1: Docker Compose (Recommended)
+
+```bash
+docker compose up -d --build
+```
+
+Fee data is automatically seeded into `./data/crypto-transfer-fees.json` (`FEEMATRIX_DATA_DIR=/data`).
+If your server needs an HTTP proxy for `/api/audit` (Binance / Bitget / Gate / Coinbase), create an untracked `compose.override.yml` setting `HTTP_PROXY` / `HTTPS_PROXY`.
+
+### Option 2: Run Directly with Python
+
 Requires Python 3.9+ (standard library only, no third-party packages).
 
 ```bash
@@ -23,9 +34,10 @@ Then open `http://localhost:8888/` in your browser.
 
 ## Files
 
-- `crypto-fee-server.py` — Dual-stack (`[::]` / `0.0.0.0`) Python HTTP server providing static HTML, atomic JSON persistence, and live exchange auditing.
+- `crypto-fee-server.py` — Dual-stack (`[::]` / `0.0.0.0`) Python HTTP server providing static HTML, atomic JSON persistence (`FEEMATRIX_DATA_DIR`), and live exchange auditing.
 - `crypto-fee-editor.html` — Single-file frontend UI with embedded fallback data and live server sync.
-- `crypto-transfer-fees.json` — Canonical fee matrix data file.
+- `crypto-transfer-fees.json` — Canonical seed fee matrix data file.
+- `Dockerfile` / `docker-compose.yml` — Lightweight `python:3.12-alpine` container setup with `/data` volume persistence and healthcheck.
 
 ## HTTP API
 

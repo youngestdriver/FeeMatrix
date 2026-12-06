@@ -1,0 +1,13 @@
+services:
+  feematrix:
+    build: .
+    image: feematrix:latest
+    container_name: feematrix
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      TZ: Asia/Shanghai
+      FEEMATRIX_DATA_DIR: /data
+    volumes:
+      - ./data:/data
