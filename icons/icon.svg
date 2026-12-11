@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#1E2530"/>
+      <stop offset="100%" stop-color="#0B0E11"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#FCD535"/>
+      <stop offset="55%" stop-color="#F0B90B"/>
+      <stop offset="100%" stop-color="#D49B00"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B4350"/>
+      <stop offset="100%" stop-color="#1B2028"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="url(#borderGrad)" stroke-width="6"/>
+  <g fill="#F0B90B" fill-opacity="0.28">
+    <circle cx="104" cy="104" r="7"/>
+    <circle cx="408" cy="104" r="7"/>
+    <circle cx="104" cy="408" r="7"/>
+    <circle cx="408" cy="408" r="7"/>
+  </g>
+  <path d="M256 98 L414 256 L256 414 L98 256 Z" fill="url(#goldGrad)"/>
+  <path d="M256 174 L338 256 L256 338 L174 256 Z" fill="#0E1217"/>
+  <path d="M256 220 L292 256 L256 292 L220 256 Z" fill="url(#goldGrad)"/>
+</svg>

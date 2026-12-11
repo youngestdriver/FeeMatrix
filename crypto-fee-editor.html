@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="darkreader-lock" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0E11'/%3E%3Cpath d='M16 5L27 16L16 27L5 16Z' fill='%23F0B90B'/%3E%3Cpath d='M16 11L21 16L16 21L11 16Z' fill='%230B0E11'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#161A1E" />
+<meta name="application-name" content="FeeMatrix" />
+<meta name="description" content="加密货币跨交易所链上充提手续费矩阵、最优路径计算与官方接口实时巡检" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FeeMatrix" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0E11'/%3E%3Cpath d='M16 5L27 16L16 27L5 16Z' fill='%23F0B90B'/%3E%3Cpath d='M16 11L21 16L16 21L11 16Z' fill='%230B0E11'/%3E%3Cpath d='M16 14L18 16L16 18L14 16Z' fill='%23F0B90B'/%3E%3C/svg%3E" />
 <title>FeeMatrix</title>
 <style>
   :root {
@@ -34,7 +46,7 @@
   html { background: var(--bg); }
   body {
     margin: 0;
-    padding: 0 0 48px;
+    padding: 0 0 calc(48px + env(safe-area-inset-bottom, 0px));
     background: var(--bg);
     color: var(--text);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -42,6 +54,7 @@
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: contain;
   }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
@@ -56,6 +69,7 @@
     position: sticky;
     top: 0;
     z-index: 40;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
     background: rgba(22, 26, 30, 0.94);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -649,7 +663,7 @@
   .toast {
     position: fixed;
     right: 20px;
-    bottom: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--accent);
@@ -841,7 +855,24 @@
     .route-picker { width: 100%; }
     .route-picker .route-select { flex: 1 1 90px; min-width: 0; }
     .detail-list { grid-template-columns: 1fr; }
-    .toast { right: 12px; left: 12px; bottom: 14px; text-align: center; }
+    .toast { right: 12px; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+  }
+  @media (display-mode: standalone) {
+    .topbar {
+      background: rgba(22, 26, 30, 0.98);
+      -webkit-app-region: drag;
+    }
+    .topbar button, .topbar input, .topbar select, .topbar .tabs, .topbar .sync-badge, .topbar .menu-wrap {
+      -webkit-app-region: no-drag;
+    }
+    body {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input, textarea, select, pre, code {
+      -webkit-user-select: text;
+      user-select: text;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0.01ms !important; }
@@ -855,7 +886,8 @@
         <div class="brand">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2L22 12L12 22L2 12Z" fill="#F0B90B"/>
-            <path d="M12 7.5L16.5 12L12 16.5L7.5 12Z" fill="#0B0E11"/>
+            <path d="M12 7L17 12L12 17L7 12Z" fill="#0B0E11"/>
+            <path d="M12 10L14 12L12 14L10 12Z" fill="#F0B90B"/>
           </svg>
           <span>FeeMatrix</span>
         </div>
@@ -866,9 +898,12 @@
         <button class="btn" id="btnPullServer" style="display:none;" title="拉取服务端最新数据">↻</button>
         <button class="btn" id="btnAudit" style="display:none;" title="巡检 Binance / Bitget / Gate / Coinbase 官方实时接口">巡检</button>
         <button class="btn" id="btnViewMode">卡片</button>
+        <button class="btn" id="btnInstallApp" style="display:none;" title="安装为桌面应用">安装</button>
         <div class="menu-wrap">
           <button class="btn" id="btnMoreMenu" aria-label="更多操作">⋯</button>
           <div class="menu-pop" id="moreMenu">
+            <button class="menu-item" id="btnInstallPwa" style="display:none;">⬇ 安装到桌面</button>
+            <div class="menu-sep" id="installMenuSep" style="display:none;"></div>
             <button class="menu-item" id="btnAddNet">+ 网络</button>
             <button class="menu-item" id="btnAddEx">+ 交易所</button>
             <button class="menu-item" id="btnSortEx">↕ 交易所排序</button>
@@ -943,8 +978,11 @@ const UI_STORAGE_KEY = "crypto_fee_editor_ui_v1";
 const INITIAL_DATA = {"schema_version":1,"updated_at":"2026-12-06","note":"默认所有充值费 deposit_fee 为 0；withdraw_enabled/deposit_enabled 控制提充开关，withdraw=null 表示未填提现费，min_withdraw/min_deposit 分别为最小提现/最小充值金额；source: live=API实测, ref=参考待核对, verified=人工已核对。","exchanges":[{"id":"gate","name":"Gate","deposit_only":false,"note":"链状态来自 2026-12-06 API，费率参考待核对","roles":["c2c","vcard"]},{"id":"okx","name":"OKX","deposit_only":false,"note":"C2C 入口，费率参考待核对","roles":["c2c"]},{"id":"binance","name":"Binance","deposit_only":false,"note":"USDT/USDC 提现费来自 2026-12-06 公开 API 实测","roles":["c2c"]},{"id":"bybit","name":"Bybit","deposit_only":false,"note":"费率参考待核对","roles":["vcard"]},{"id":"kraken","name":"Kraken","deposit_only":false,"note":"EUR/GBP 法币出金交易所，费率参考待核对","roles":["fiat"]},{"id":"neverless","name":"Neverless","deposit_only":false,"note":"EUR SEPA Instant 0 费出金所，充值费默认填 0（如有 0.01 等扣费可开启「显示充值费」修改）","roles":["fiat"]},{"id":"coinbase","name":"Coinbase","deposit_only":true,"note":"仅支持存入加密货币、无法提现发送（2026-12-06 公开 API 实测可充网络）","roles":[]}],"networks":[{"id":"ARBITRUM","name":"Arbitrum One"},{"id":"POLYGON","name":"Polygon PoS"},{"id":"BSC","name":"BSC (BEP20)"},{"id":"OPBNB","name":"opBNB"},{"id":"SOL","name":"Solana"},{"id":"TRC20","name":"Tron (TRC20)"},{"id":"TON","name":"TON"},{"id":"APT","name":"Aptos"},{"id":"AVAXC","name":"Avalanche C-Chain"},{"id":"PLASMA","name":"Plasma"},{"id":"ERC20","name":"Ethereum (ERC20)"},{"id":"TEMPO","name":"Tempo"}],"currencies":{"USDT":{"ARBITRUM":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.0021,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":4,"source":"verified"},"neverless":{"withdraw_enabled":true,"withdraw":0.01,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"POLYGON":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.0036,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.03,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.07,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2,"min_withdraw":2,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"BSC":{"gate":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.5,"source":"verified"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.01,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.15,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":10,"source":"verified"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"OPBNB":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.015,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"SOL":{"gate":{"withdraw_enabled":true,"withdraw":0.25,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.25,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.17,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.7,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":10,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.6023,"deposit_enabled":true,"deposit_fee":0,"min_deposit":0.4,"min_withdraw":0.1205,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"TRC20":{"gate":{"withdraw_enabled":true,"withdraw":1.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":11.5,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":2,"deposit_enabled":true,"deposit_fee":0,"min_deposit":1,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":2,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":1.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2.6,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2,"min_withdraw":5,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"TON":{"gate":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.3,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.015,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.15,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":2.4,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"APT":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.00051,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.002,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":0,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":5,"min_withdraw":1.06,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"AVAXC":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.0095,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.04,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":10,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":4,"source":"verified"},"neverless":{"withdraw_enabled":true,"withdraw":0.01,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"PLASMA":{"gate":{"withdraw_enabled":true,"withdraw":0.05,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1.05,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":1.7e-06,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.012,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":1.9,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"ERC20":{"gate":{"withdraw_enabled":true,"withdraw":1.06,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2.06,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.13,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":true,"withdraw":0.6,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"verified"},"bybit":{"withdraw_enabled":true,"withdraw":0.8,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":6,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.3839,"deposit_enabled":true,"deposit_fee":0,"min_deposit":2.5,"min_withdraw":0.0768,"source":"verified"},"neverless":{"withdraw_enabled":true,"withdraw":0.07,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}},"TEMPO":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"okx":{"withdraw_enabled":true,"withdraw":0.00052,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"kraken":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":5,"min_withdraw":2.4,"source":"verified"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"verified"}}},"USDC":{"ARBITRUM":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":4,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"POLYGON":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.12,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":2,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"BSC":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"OPBNB":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"SOL":{"gate":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":0.65,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":0.8,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"TRC20":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"TON":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"APT":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.04,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":5,"source":"live"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"AVAXC":{"gate":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":0.1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":0.056,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":1,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":0.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"PLASMA":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"}},"ERC20":{"gate":{"withdraw_enabled":true,"withdraw":3,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":true,"withdraw":4,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":true,"withdraw":1,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":3,"source":"live"},"bybit":{"withdraw_enabled":true,"withdraw":5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":true,"withdraw":1.5,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":true,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"live"}},"TEMPO":{"gate":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"okx":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"binance":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"bybit":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"kraken":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"neverless":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"},"coinbase":{"withdraw_enabled":false,"withdraw":null,"deposit_enabled":false,"deposit_fee":0,"min_deposit":null,"min_withdraw":null,"source":"ref"}}}}};
 
 const IS_HTTP = typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:");
+const URL_PARAMS = (IS_HTTP && typeof URLSearchParams !== "undefined") ? new URLSearchParams(location.search) : null;
+const INITIAL_URL_CCY = URL_PARAMS ? (URL_PARAMS.get("currency") || "").trim().toUpperCase() : "";
+const INITIAL_URL_ACTION = URL_PARAMS ? (URL_PARAMS.get("action") || "").trim().toLowerCase() : "";
 let state = loadState();
-let curCurrency = Object.keys(state.currencies)[0] || "USDT";
+let curCurrency = (INITIAL_URL_CCY && state.currencies[INITIAL_URL_CCY]) ? INITIAL_URL_CCY : (Object.keys(state.currencies)[0] || "USDT");
 let selectedRoute = null;
 let unlockedExchanges = new Set();
 let uiPrefs = loadUiPrefs();
@@ -2402,9 +2440,119 @@ if (IS_HTTP) {
       if (syncBadge.classList.contains("err")) pushToServer();
     };
   }
-  pullFromServer(true);
+  pullFromServer(true).then(() => {
+    if (INITIAL_URL_CCY && state.currencies[INITIAL_URL_CCY] && curCurrency !== INITIAL_URL_CCY) {
+      curCurrency = INITIAL_URL_CCY;
+      renderAll();
+    }
+    if (INITIAL_URL_ACTION === "audit") {
+      runLiveAudit();
+    }
+  });
 } else {
   setSyncStatus("", "离线");
+}
+
+const isStandalone = () =>
+  (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+  window.navigator.standalone === true;
+const isIosSafari = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent || "") && !window.MSStream;
+
+let deferredInstallPrompt = null;
+const btnInstallApp = document.getElementById("btnInstallApp");
+const btnInstallPwa = document.getElementById("btnInstallPwa");
+const installMenuSep = document.getElementById("installMenuSep");
+
+function syncInstallUi() {
+  const installed = isStandalone();
+  const canPrompt = !installed && !!deferredInstallPrompt;
+  const showMenu = !installed && (canPrompt || isIosSafari());
+  if (btnInstallApp) btnInstallApp.style.display = canPrompt ? "inline-flex" : "none";
+  if (btnInstallPwa) {
+    btnInstallPwa.style.display = showMenu ? "flex" : "none";
+    btnInstallPwa.textContent = canPrompt ? "⬇ 安装到桌面" : "⬇ 添加到主屏幕";
+  }
+  if (installMenuSep) installMenuSep.style.display = showMenu ? "block" : "none";
+}
+
+async function triggerPwaInstall() {
+  closeMoreMenu();
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        showToast("正在安装桌面应用");
+      }
+    } catch (_) {}
+    deferredInstallPrompt = null;
+    syncInstallUi();
+    return;
+  }
+  if (isIosSafari()) {
+    openModal(
+      "添加到主屏幕",
+      `<div style="font-size:13px;line-height:1.7;color:var(--text);">
+        <p style="margin:0 0 8px;">在 iOS Safari 中安装 <b>FeeMatrix</b> 为桌面应用：</p>
+        <ol style="margin:0;padding-left:18px;color:var(--muted);">
+          <li>点击浏览器底部的「分享」图标（方框带向上箭头）</li>
+          <li>向下滑动并选择「添加到主屏幕」</li>
+          <li>确认名称为 <b>FeeMatrix</b> 后点击「添加」</li>
+        </ol>
+      </div>`,
+      () => true
+    );
+  }
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallUi();
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  syncInstallUi();
+  showToast("已安装 FeeMatrix 桌面应用");
+});
+if (btnInstallApp) btnInstallApp.onclick = triggerPwaInstall;
+if (btnInstallPwa) btnInstallPwa.onclick = triggerPwaInstall;
+syncInstallUi();
+
+window.addEventListener("offline", () => {
+  if (IS_HTTP) {
+    setSyncStatus("", "离线缓存", "当前处于离线状态，已启用本地缓存，联网后可重新同步");
+    showToast("已离线，正在使用本地缓存");
+  }
+});
+window.addEventListener("online", () => {
+  if (IS_HTTP) {
+    if (syncBadge && syncBadge.classList.contains("err")) {
+      pushToServer();
+    } else {
+      pullFromServer(true);
+    }
+  }
+});
+if (IS_HTTP && navigator.onLine === false) {
+  setSyncStatus("", "离线缓存", "当前处于离线状态，已启用本地缓存");
+}
+
+if (IS_HTTP && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(reg => {
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) {
+            showToast("发现新版本，下次刷新后生效");
+          }
+        });
+      });
+    }).catch(() => {});
+  });
 }
 
 let lastCardMode = isCardView();

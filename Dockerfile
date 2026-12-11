@@ -2,7 +2,8 @@ FROM python:3.12-alpine
 
 WORKDIR /app
 
-COPY crypto-fee-server.py crypto-fee-editor.html crypto-transfer-fees.json ./
+COPY crypto-fee-server.py crypto-fee-editor.html crypto-transfer-fees.json manifest.webmanifest sw.js ./
+COPY icons ./icons
 
 ENV PYTHONUNBUFFERED=1 \
     FEEMATRIX_DATA_DIR=/data

@@ -25,8 +25,50 @@ DATA_DIR = Path(os.environ.get("FEEMATRIX_DATA_DIR") or str(BASE_DIR)).resolve()
 HTML_FILE = BASE_DIR / "crypto-fee-editor.html"
 SEED_JSON_FILE = BASE_DIR / "crypto-transfer-fees.json"
 JSON_FILE = DATA_DIR / "crypto-transfer-fees.json"
+ICONS_DIR = BASE_DIR / "icons"
 MAX_BODY_BYTES = 2 * 1024 * 1024
 FILE_LOCK = threading.Lock()
+
+PWA_STATIC_ROUTES: dict[str, tuple[Path, str, str, dict[str, str] | None]] = {
+    "/manifest.webmanifest": (
+        BASE_DIR / "manifest.webmanifest",
+        "application/manifest+json; charset=utf-8",
+        "no-cache",
+        None,
+    ),
+    "/sw.js": (
+        BASE_DIR / "sw.js",
+        "application/javascript; charset=utf-8",
+        "no-cache",
+        {"Service-Worker-Allowed": "/"},
+    ),
+    "/favicon.ico": (ICONS_DIR / "favicon.ico", "image/x-icon", "public, max-age=86400", None),
+    "/apple-touch-icon.png": (ICONS_DIR / "apple-touch-icon.png", "image/png", "public, max-age=86400", None),
+    "/icons/icon.svg": (ICONS_DIR / "icon.svg", "image/svg+xml; charset=utf-8", "public, max-age=86400", None),
+    "/icons/icon-maskable.svg": (
+        ICONS_DIR / "icon-maskable.svg",
+        "image/svg+xml; charset=utf-8",
+        "public, max-age=86400",
+        None,
+    ),
+    "/icons/icon-192.png": (ICONS_DIR / "icon-192.png", "image/png", "public, max-age=86400", None),
+    "/icons/icon-512.png": (ICONS_DIR / "icon-512.png", "image/png", "public, max-age=86400", None),
+    "/icons/icon-maskable-192.png": (
+        ICONS_DIR / "icon-maskable-192.png",
+        "image/png",
+        "public, max-age=86400",
+        None,
+    ),
+    "/icons/icon-maskable-512.png": (
+        ICONS_DIR / "icon-maskable-512.png",
+        "image/png",
+        "public, max-age=86400",
+        None,
+    ),
+    "/icons/apple-touch-icon.png": (ICONS_DIR / "apple-touch-icon.png", "image/png", "public, max-age=86400", None),
+    "/icons/favicon-32.png": (ICONS_DIR / "favicon-32.png", "image/png", "public, max-age=86400", None),
+    "/icons/favicon.ico": (ICONS_DIR / "favicon.ico", "image/x-icon", "public, max-age=86400", None),
+}
 
 
 def _ensure_data_file() -> None:
@@ -350,6 +392,7 @@ class FeeEditorHandler(BaseHTTPRequestHandler):
         content_type: str,
         body: bytes,
         cache_control: str = "no-store",
+        extra_headers: dict[str, str] | None = None,
     ) -> None:
         self.close_connection = True
         try:
@@ -357,6 +400,9 @@ class FeeEditorHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", cache_control)
+            if extra_headers:
+                for key, val in extra_headers.items():
+                    self.send_header(key, val)
             self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(body)
@@ -388,8 +434,19 @@ class FeeEditorHandler(BaseHTTPRequestHandler):
             self._send_bytes(HTTPStatus.OK, "application/json; charset=utf-8", raw, cache_control="no-store")
             return
 
-        if path == "/favicon.ico":
-            self._send_bytes(HTTPStatus.NO_CONTENT, "image/x-icon", b"", cache_control="public, max-age=86400")
+        static_entry = PWA_STATIC_ROUTES.get(path)
+        if static_entry is not None:
+            file_path, content_type, cache_control, extra_headers = static_entry
+            if not file_path.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": f"{file_path.name} not found"})
+                return
+            self._send_bytes(
+                HTTPStatus.OK,
+                content_type,
+                file_path.read_bytes(),
+                cache_control=cache_control,
+                extra_headers=extra_headers,
+            )
             return
 
         if path == "/api/audit":
